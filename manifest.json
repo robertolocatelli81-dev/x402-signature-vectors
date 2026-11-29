@@ -2,10 +2,11 @@
   "suite": "x402-signature-vectors",
   "version": "1.6.1",
   "counts": {
-    "files": 136,
+    "files": 137,
     "vectors": 85
   },
   "files": {
+    ".github/dependabot.yml": "ecb89555741544b44141b3123be5bd7b22f6bc74070a3ba6d5bbf4bed7adfedc",
     ".github/workflows/conformance.yml": "20f7f824544f6c344e2f455b4fb1256a63597f11659e62fbc1ab7cfbeac5364c",
     ".gitignore": "baeb6ba1424f5d03bf2180f763eb41b35abd12a270fd03ed54983be0e4bbb70e",
     ".gitleaks.toml": "897622f6d5d20265f81c32a00a05cba6a8cb6355ceba9121d8ff745522e05c13",
