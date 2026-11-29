@@ -38,13 +38,22 @@ def line_errors(obj):
     return valida(obj, SCHEMA, "")
 
 
+# The adapters run third-party code (the two SDKs and their dependencies): they get the variables a process needs to
+# start and nothing else of this environment, which may hold tokens and keys (tools/test_secrets.py).
+ENV_ADAPTER = ("PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL")
+
+
+def adapter_env(**extra):
+    return {**{k: os.environ[k] for k in ENV_ADAPTER if k in os.environ}, **extra}
+
+
 def run_adapter(sdk, entry, paths, ts_env=None, py=None):
     if sdk == "typescript":
         cmd = ["node", os.path.join(BASE, "tools", "adapters", "typescript", "adapter.mjs"), entry, *paths]
-        env = {**os.environ, "X402_TS_ENV": ts_env or ""}
+        env = adapter_env(X402_TS_ENV=ts_env or "")
     else:
         cmd = [py, "-I", os.path.join(BASE, "tools", "adapters", "python", "adapter.py"), entry, *paths]
-        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        env = adapter_env()
     p = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=1800)
     lines = []
     for raw in p.stdout.splitlines():

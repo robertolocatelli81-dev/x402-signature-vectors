@@ -64,6 +64,21 @@ jobs:
       - name: Cross-validate EIP-712 encoding against eth-account
         run: python3 tools/crossvalidate_eip712.py
 
+  secrets:
+    # tools/test_secrets.py: a secret given to the suite (an RPC URL with a key or a password, the environment) does
+    # not come out of it; on every system and every Python the runner supports.
+    runs-on: ${{ matrix.os == 'ubuntu' && (matrix.python-version == '3.9' && 'ubuntu-24.04' || 'ubuntu-latest') || matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu, macos-latest, windows-latest]
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "${{ matrix.python-version }}" }
+      - run: python tools/test_secrets.py
+
   sdk:
     # The vectors through two official x402 SDKs, pinned: npm @x402/evm 2.31.0 (package-lock.json, integrity hashes)
     # and PyPI x402 2.28.0 (requirements.txt). Off-chain only; see audit/SDK_RESULTS.md and SPEC.md §5.

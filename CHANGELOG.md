@@ -4,6 +4,34 @@ Vectors are versioned so that an implementation can state *which* set it passes.
 stable and never reused: a vector that turns out to be wrong is corrected in place and the change is
 recorded here, so a verdict recorded against v0.2.0 stays meaningful.
 
+## 1.6.1 — 2026-11-29
+
+### 2026-11-28 — a secret given to the suite does not come out of it
+
+- **What enters**: counted with grep on 1.6.0 (`fefca87`). The only input that can hold a secret is the RPC URL of
+  `tools/genera_vettori_onchain.py --verifica` / `--raccogli` (a provider's API key in the path or the query, or a
+  password as `user:password@`), plus the environment. The vectors are signed with the test key published on purpose
+  or taken from public transactions; no tool reads a key, a password or a token.
+- **Measured on 1.6.0** (29 November 2026, CPython 3.11.2, a local node answering from `audit/onchain_sources.json`,
+  a canary searched raw, hex, decimal, base64 and base64url): 11 of the 23 forms of the RPC URL in `tools/test_secrets.py` let it out (the same on 3.9, 3.13 and 3.14). A URL with
+  user information (4 shapes: `u:pw@`, `pw@`, `https://u:pw@`, `pw:@`) made urllib resolve `u:pw@127.0.0.1` as a host
+  name, so the password went to the name resolver; a text that is not a URL (the key alone, a bracketed text that is not
+  an address, `file:///…`, a space in the path, a backslash after the port) was repeated in the error on standard error; an error of the node was printed whole, with what the
+  node repeated of the URL, and a reply of another shape was repeated by the `ValueError` of `int()`. The SDK adapters (`tools/run_sdk_adapters.py`), which run third-party code, received the
+  whole environment, tokens included.
+- **Now**: the RPC URL is checked before the network (http or https, a host or a bracketed IPv6 address checked with
+  `ipaddress`, a port of 1 to 65535, no user information — RFC 3986 §3.2.1: "Use of the format "user:password" in the
+  userinfo field is deprecated" —, ASCII without spaces); a refusal or a network error says the kind of the error and
+  its HTTP status or errno, or the method and the node's JSON-RPC error code (an integer of up to six digits), never the
+  URL or another part of the node's reply; exit 2, no traceback. An HTTP error is closed before the refusal: from
+  Python 3.14 one left open warns, when it is collected and warnings are shown (`-W default`, `-X dev`), with the
+  server's reason phrase, which a node may fill with the URL (measured on 3.14.8 with a local node). The adapters get `PATH`,
+  `SYSTEMROOT`, `WINDIR`, `TEMP`, `TMP`, `TMPDIR`, `LANG`, `LC_ALL` (and `X402_TS_ENV`) and nothing else. No vector
+  and no verdict changes.
+- **Test**: `tools/test_secrets.py` (CI job `secrets`, Linux, macOS and Windows, Python 3.9 to 3.14): 15 tests, a
+  positive control of the search and of a producer that leaks, and a census fixed in code (the variables read, where
+  the network is opened, the only private key = the published test key). On 1.6.0, 8 of the 15 fail.
+
 ## 1.6.0 — 2026-11-22
 
 ### 2026-11-21 — an integer of more than 4,300 digits is `input_not_object` on every interpreter and environment

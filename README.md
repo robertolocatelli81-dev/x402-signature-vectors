@@ -116,8 +116,9 @@ The other gates (`tools/check_manifest.py`, `check_schema.py`, `check_docs.py`, 
 ## Evidence
 
 - **CI**: [`conformance.yml`](.github/workflows/conformance.yml) runs on every push, every pull request and every
-  Monday, in four jobs: `verify` (stdlib only), `positive-control` (the gates against 18 sabotages),
-  `crossvalidate` (with the reference libraries) and `sdk` (the two official SDKs, pinned). All four passed on the
+  Monday, in five jobs: `verify` (stdlib only), `positive-control` (the gates against 18 sabotages),
+  `crossvalidate` (with the reference libraries), `sdk` (the two official SDKs, pinned) and, from v1.6.1, `secrets`
+  (`tools/test_secrets.py` on Linux, macOS and Windows, Python 3.9 to 3.14). The first four passed on the
   v1.6.0 tag (run 45066675644, 22 November 2026, commit `fefca87`).
 - **Releases**: [v1.6.0](https://github.com/robertolocatelli81-dev/x402-signature-vectors/releases/tag/v1.6.0)
   (tag on `fefca87`, 22 November 2026; changes in [`CHANGELOG.md`](CHANGELOG.md)),
@@ -205,7 +206,7 @@ test private key  0x4646…4646   (published on purpose: a conformance vector mu
 test address      0x9d8a62f656a8d1615c1294fd71e9cfb3e4855a4f
 ```
 
-Current set: **85 vectors — 34 `accept`, 51 `reject`** (v1.6.0), against
+Current set: **85 vectors — 34 `accept`, 51 `reject`** (v1.6.1), the same vectors as v1.6.0, against
 [`schema/vector.schema.json`](schema/vector.schema.json).
 
 Beyond message-binding mutations (amount off by one, substituted recipient, one-second validity

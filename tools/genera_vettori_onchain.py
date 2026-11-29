@@ -18,10 +18,14 @@ the signature is r ‖ s ‖ v, the domain is USDC's (name and version read from
 it computes is compared with the contract's DOMAIN_SEPARATOR()). The token contract checked this signature when the
 transaction succeeded; the vector says the same bytes verify off chain.
 """
+import ipaddress
 import json
 import os
+import re
 import sys
+import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(BASE, "lib"))
@@ -42,6 +46,46 @@ FIRST_ID = 82
 STD = "EIP-3009 TransferWithAuthorization — real x402 payment"
 
 
+# The RPC URL may hold a provider's API key (in the path or the query) or a password (user:password@): it goes to the
+# node and nowhere else. It is checked before the network, and no message repeats it or the node's reply.
+# User information is refused (RFC 3986 §3.2.1: "Use of the format "user:password" in the userinfo field is
+# deprecated"; urllib does not send it as credentials but resolves "user:password@host" as a host name).
+RPC_URL = re.compile(r"https?://(?:\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9.-]+)(?::[0-9]{1,5})?(?:[/?#][!-\[\]-~]*)?\Z")
+RPC_URL_RULE = ("RPC: an http:// or https:// URL (lower-case scheme), a host and an optional port, with no user "
+                "information (user:password@), ASCII without spaces; it is not repeated here")
+
+
+class RpcError(Exception):
+    """A refusal whose text holds neither the URL nor the node's reply."""
+
+
+def check_rpc_url(url):
+    if not isinstance(url, str) or len(url) > 2000 or not RPC_URL.match(url):
+        raise RpcError(RPC_URL_RULE)
+    try:
+        u = urlsplit(url)
+        host, port = u.hostname, u.port              # a port past 65535 is a ValueError here
+        if u.netloc.startswith("["):
+            ipaddress.IPv6Address(host)              # Python 3.9.13 accepts "http://[text" without this
+    except ValueError:
+        raise RpcError(RPC_URL_RULE) from None
+    if not host or port == 0:
+        raise RpcError(RPC_URL_RULE)
+    return url
+
+
+def net_reason(e):
+    """The kind of an error and its HTTP status or errno, never its text, which can repeat the URL or the reply."""
+    if isinstance(e, RpcError):
+        return str(e)
+    if isinstance(e, urllib.error.HTTPError):
+        return "HTTPError %d" % e.code
+    r = getattr(e, "reason", None) if isinstance(e, urllib.error.URLError) else None
+    n = getattr(r if isinstance(r, BaseException) else e, "errno", None)
+    kind = type(e).__name__ + (": " + type(r).__name__ if isinstance(r, BaseException) else "")
+    return kind + (" [Errno %d]" % n if isinstance(n, int) else "")
+
+
 def _rpc(url, method, params):
     req = urllib.request.Request(url, data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": method,
                                                        "params": params}).encode(),
@@ -50,7 +94,9 @@ def _rpc(url, method, params):
     with urllib.request.urlopen(req, timeout=60) as r:
         out = json.load(r)
     if "error" in out:
-        raise RuntimeError(f"{method}: {out['error']}")
+        # the code is the node's: an integer of up to six digits is shown, a longer one could be a key in decimal
+        code = out["error"].get("code") if isinstance(out["error"], dict) else None
+        raise RpcError(f"{method}: the node answered an error" + (f" (code {code})" if type(code) is int and abs(code) < 10 ** 6 else ""))
     return out["result"]
 
 
@@ -63,7 +109,19 @@ def _call_str(url, selector_sig):
 
 
 def from_chain(url, hashes):
-    """Everything the vector needs, read from a public node; nothing inferred."""
+    """Everything the vector needs, read from a public node; nothing inferred. Any failure is an RpcError."""
+    check_rpc_url(url)
+    try:
+        return _from_chain(url, hashes)
+    except RpcError:
+        raise
+    except Exception as e:                           # urllib, http.client, json, a reply of another shape
+        if isinstance(e, urllib.error.HTTPError):
+            e.close()    # from Python 3.14 one left open warns, when collected, with the server's reason phrase
+        raise RpcError("RPC: " + net_reason(e)) from None
+
+
+def _from_chain(url, hashes):
     dom = {"name": _call_str(url, "name()"), "version": _call_str(url, "version()"), "chainId": CHAIN_ID,
            "verifyingContract": USDC}
     sep = _rpc(url, "eth_call", [{"to": USDC, "data": "0x" + keccak256(b"DOMAIN_SEPARATOR()")[:4].hex()}, "latest"])
@@ -131,6 +189,16 @@ def vectors(src):
 
 
 def main(argv):
+    try:
+        return _main(argv)
+    except RpcError as e:
+        print(str(e), file=sys.stderr)
+        return 2
+
+
+def _main(argv):
+    if argv[:1] in (["--raccogli"], ["--verifica"]) and len(argv) < 2:
+        raise RpcError(f"{argv[0]}: give the RPC URL")
     if argv[:1] == ["--raccogli"]:
         src = from_chain(argv[1], argv[2:])
         check_sources(src)
