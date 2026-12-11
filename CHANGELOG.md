@@ -4,6 +4,13 @@ Vectors are versioned so that an implementation can state *which* set it passes.
 stable and never reused: a vector that turns out to be wrong is corrected in place and the change is
 recorded here, so a verdict recorded against v0.2.0 stays meaningful.
 
+## Unreleased
+
+- The environment of the TypeScript SDK adapter (a test of this repository; the vectors do not need it) installs `ws` 8.23.1
+  in place of 8.21.0, which `viem` 2.57.19 pins: GHSA-37g9-w4hg-h9qr, memory exhaustion in a WebSocket peer. The adapter
+  opens no WebSocket. `viem` and `@x402/evm` are the same, and so are the results in `audit/sdk_results.json` (re-run on
+  2026-12-11). No vector and no verdict changes.
+
 ## 1.6.1 — 2026-11-29
 
 ### 2026-11-28 — a secret given to the suite does not come out of it
