@@ -31,7 +31,7 @@ def main():
     for nome in sorted(os.listdir(vdir)):
         if not nome.endswith(".json"):
             continue
-        v = json.load(open(os.path.join(vdir, nome)))
+        v = json.load(open(os.path.join(vdir, nome), encoding="utf-8"))
         e = v["eip712"]
         atteso_hs = v["expected"]["hash_struct"]
         atteso_sd = v["expected"]["signing_digest"]
@@ -67,7 +67,7 @@ def main():
     ok = divergenze == 0
     json.dump({"confrontati": confrontati, "saltati": saltati, "divergenze": divergenze,
                "problemi": problemi, "ok": ok},
-              open(os.path.join(BASE, "audit", "crossvalidation_eip712.json"), "w"), indent=2)
+              open(os.path.join(BASE, "audit", "crossvalidation_eip712.json"), "w", encoding="utf-8", newline="\n"), indent=2)
     print(f"\nesito: {'ENCODING CONCORDE' if ok else 'DIVERGENZA sull ENCODING — non usare i vettori'}")
     return 0 if ok else 1
 

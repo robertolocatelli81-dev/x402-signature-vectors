@@ -9,7 +9,7 @@ sys.path.insert(0, BASE)
 sys.path.insert(0, os.path.join(BASE, "lib"))
 import verify as V
 
-base = json.load(open(os.path.join(BASE, "vectors", "003-eip3009-generated-valid.json")))
+base = json.load(open(os.path.join(BASE, "vectors", "003-eip3009-generated-valid.json"), encoding="utf-8"))
 random.seed(20260911)
 
 def storpia(v, n):
@@ -467,17 +467,19 @@ for n in (1, 78, 79, 640, 641, 4300, 4301, 5000, 100000):
             out.append([n, nome, e[0], e[2]])
         except BaseException as ex:                                   # noqa: BLE001
             out.append([n, nome, "ECCEZIONE", type(ex).__name__])
-print(json.dumps([sys.get_int_max_str_digits(), out]))
+print(json.dumps([getattr(sys, "get_int_max_str_digits", lambda: None)(), out]))
 """
-_env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONINTMAXSTRDIGITS")}
+_env = {**{k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONINTMAXSTRDIGITS")}, "PYTHONIOENCODING": "utf-8"}
 cifre_ko, _esiti = [], {}
 for _ev in (None, "0", "640"):
     _e = dict(_env, **({"PYTHONINTMAXSTRDIGITS": _ev} if _ev else {}))
     # niente -I: -I implica -E, che ignora proprio PYTHONINTMAXSTRDIGITS (PYTHONPATH e' tolto da _env)
-    _p = subprocess.run([sys.executable, "-s", "-c", _CASI_CIFRE, BASE], capture_output=True, text=True, env=_e, cwd=BASE)
+    _p = subprocess.run([sys.executable, "-s", "-c", _CASI_CIFRE, BASE], capture_output=True, text=True, env=_e, cwd=BASE, encoding="utf-8")
     try:
         _visto, _esiti[_ev] = json.loads(_p.stdout)
-        if _visto != (int(_ev) if _ev else 4300):         # senza la variabile: il default di CPython
+        # senza la variabile: il default di CPython; None = un Python senza il limite (prima di 3.9.14 / 3.10.7):
+        # il runner conta le cifre da se' (SPEC 1.3 §3.1), gli esiti attesi sono gli stessi
+        if _visto != (None if not hasattr(sys, "get_int_max_str_digits") else int(_ev) if _ev else 4300):
             cifre_ko.append(f"PYTHONINTMAXSTRDIGITS={_ev}: il figlio vede int_max_str_digits={_visto}")
     except ValueError:
         cifre_ko.append(f"PYTHONINTMAXSTRDIGITS={_ev}: figlio senza risultato (rc {_p.returncode}) {_p.stderr[-120:]}")

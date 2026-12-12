@@ -43,7 +43,7 @@ CASI = [
 def main():
     ko = 0
     for vid, mappa, nome in CASI:
-        vec = json.load(open(os.path.join(BASE, "vectors", vid + ".json")))
+        vec = json.load(open(os.path.join(BASE, "vectors", vid + ".json"), encoding="utf-8"))
         addr = recupero_difettoso(vec, mappa)
         difettosa_accetta = addr.lower() == vec["signer"].lower()
         nostro = V.verdetto(vec)
@@ -57,4 +57,6 @@ def main():
 
 
 if __name__ == "__main__":
+    for _st in (sys.stdout, sys.stderr):   # Windows writes pipes in the ANSI code page, which has no "∞"
+        _st.reconfigure(encoding="utf-8")
     sys.exit(main())

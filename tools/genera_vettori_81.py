@@ -81,7 +81,7 @@ def main():
             vecchio = '      "value": 10000,'
             assert testo.count(vecchio) == 1, "077: il membro value non si trova una sola volta"
             testo = testo.replace(vecchio, '      "value": 99999999999,\n      "value": 10000,')
-        with open(os.path.join(vdir, vec["id"] + ".json"), "w") as fh:
+        with open(os.path.join(vdir, vec["id"] + ".json"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(testo)
         print(f"  {vec['id']:42s} {vec['expected']['verdict']}")
     return 0

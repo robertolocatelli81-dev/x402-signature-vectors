@@ -151,7 +151,7 @@ def main():
     v = tutti()
     vdir = os.path.join(BASE, "vectors")
     for vec in v:
-        with open(os.path.join(vdir, vec["id"] + ".json"), "w") as fh:
+        with open(os.path.join(vdir, vec["id"] + ".json"), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(annota(vec), fh, indent=2, ensure_ascii=False)
             fh.write("\n")
     print(f"vettori 056-076 scritti: {len(v)}")

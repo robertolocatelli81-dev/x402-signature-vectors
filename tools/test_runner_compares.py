@@ -28,9 +28,9 @@ PLANTS = [
 
 
 def run(d):
-    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    env = {**{k: v for k, v in os.environ.items() if k != "PYTHONPATH"}, "PYTHONIOENCODING": "utf-8"}
     p = subprocess.run([sys.executable, os.path.join(d, "verify.py")], cwd=d, capture_output=True, text=True,
-                       timeout=600, env=env)
+                       timeout=600, env=env, encoding="utf-8")
     return p.returncode, p.stdout
 
 

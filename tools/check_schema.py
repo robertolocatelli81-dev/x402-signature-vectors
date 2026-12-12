@@ -16,7 +16,7 @@ TIPI = {"object": dict, "array": list, "string": str, "integer": int, "number": 
 
 
 def _pattern(p):
-    """Un `pattern` di JSON Schema con la semantica ECMA-262: `$` chiude la stringa. In Python `$` accetta anche un
+    r"""Un `pattern` di JSON Schema con la semantica ECMA-262: `$` chiude la stringa. In Python `$` accetta anche un
     "\n" finale, e "0x…\n" passava lo schema (13/11/2026); qui il `$` finale diventa `\Z`."""
     return re.compile(p[:-1] + r"\Z" if p.endswith("$") and not p.endswith("\\$") else p)
 
@@ -61,14 +61,14 @@ def valida(dato, schema, percorso=""):
 
 
 def main():
-    schema = json.load(open(os.path.join(BASE, "schema", "vector.schema.json")))
+    schema = json.load(open(os.path.join(BASE, "schema", "vector.schema.json"), encoding="utf-8"))
     vdir = os.path.join(BASE, "vectors")
     tot = ko = 0
     for nome in sorted(os.listdir(vdir)):
         if not nome.endswith(".json"):
             continue
         tot += 1
-        vec = json.load(open(os.path.join(vdir, nome)))
+        vec = json.load(open(os.path.join(vdir, nome), encoding="utf-8"))
         errori = valida(vec, schema, nome)
         # Regola condizionale (il mini-validatore non ha if/then): un reject DEVE dichiarare la classe
         # di ragione, un accept NON deve averla. Senza, il runner non puo' distinguere un rifiuto

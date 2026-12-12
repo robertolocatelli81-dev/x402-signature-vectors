@@ -10,7 +10,8 @@ KEY = "x_unknown_2026"
 
 
 def run(d):
-    p = subprocess.run([sys.executable, os.path.join(d, "verify.py")], cwd=d, capture_output=True, text=True, timeout=600)
+    p = subprocess.run([sys.executable, os.path.join(d, "verify.py")], cwd=d, capture_output=True, text=True, timeout=600, encoding="utf-8",
+                       env={**os.environ, "PYTHONIOENCODING": "utf-8"})
     return p.returncode, p.stdout
 
 

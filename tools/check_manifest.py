@@ -42,7 +42,7 @@ def verifica():
     p = os.path.join(BASE, "manifest.json")
     if not os.path.exists(p):
         print("manifest assente: FAIL-CLOSED"); return 2
-    m = json.load(open(p))
+    m = json.load(open(p, encoding="utf-8"))
     atteso, problemi = m["files"], []
     for rel, h in atteso.items():
         f = os.path.join(BASE, rel)
@@ -65,7 +65,7 @@ def verifica():
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--genera":
-        with open(os.path.join(BASE, "manifest.json"), "w") as fh:
+        with open(os.path.join(BASE, "manifest.json"), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(genera(), fh, indent=2)
             fh.write("\n")                          # file di testo POSIX: termina con newline
         print("manifest generato")

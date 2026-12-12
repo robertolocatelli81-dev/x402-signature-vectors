@@ -183,7 +183,7 @@ def main():
           f"{'TUTTI CONCORDI' if not ko else str(ko)}")
     ok = k["ok"] and r["ok"] and neg["ok"] and not ko
     json.dump({"keccak": k, "recover": r, "rifiuti": neg, "vettori": v, "ok": ok},
-              open(os.path.join(BASE, "audit", "crossvalidation.json"), "w"), indent=2)
+              open(os.path.join(BASE, "audit", "crossvalidation.json"), "w", encoding="utf-8", newline="\n"), indent=2)
     print(f"\nesito: {'lib/ CONCORDA con le implementazioni di riferimento' if ok else 'DIVERGENZA — non usare i vettori'}")
     return 0 if ok else 1
 

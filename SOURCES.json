@@ -1,0 +1,19 @@
+{
+  "format": "omega-sources/1",
+  "sources": [
+    {
+      "id": "x402-specs",
+      "kind": "github-commit",
+      "ref": "x402-foundation/x402@main:specs",
+      "pinned": "31ce6bbf7e3af2f56f07ec9b9ac38168b3ca1a41",
+      "why": "the x402 specification the vectors follow (README: commit 2178d4b)"
+    },
+    {
+      "id": "omega-nucleo-fonti",
+      "kind": "github-commit",
+      "ref": "robertolocatelli81-dev/omega-nucleo-comune@main:fonti.py",
+      "pinned": "58268c0b80fc66f3bd18c433619b5de7e36a5261",
+      "why": "this check itself (.github/workflows/sources-drift.yml checks out fonti.py at this commit)"
+    }
+  ]
+}

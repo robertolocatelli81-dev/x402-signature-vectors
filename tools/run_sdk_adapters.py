@@ -53,8 +53,8 @@ def run_adapter(sdk, entry, paths, ts_env=None, py=None):
         env = adapter_env(X402_TS_ENV=ts_env or "")
     else:
         cmd = [py, "-I", os.path.join(BASE, "tools", "adapters", "python", "adapter.py"), entry, *paths]
-        env = adapter_env()
-    p = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=1800)
+        env = adapter_env(PYTHONIOENCODING="utf-8")
+    p = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=1800, encoding="utf-8")
     lines = []
     for raw in p.stdout.splitlines():
         try:

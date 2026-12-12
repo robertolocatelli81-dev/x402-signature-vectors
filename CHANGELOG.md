@@ -18,6 +18,18 @@ recorded here, so a verdict recorded against v0.2.0 stays meaningful.
   in place of 8.21.0, which `viem` 2.57.19 pins: GHSA-37g9-w4hg-h9qr, memory exhaustion in a WebSocket peer. The adapter
   opens no WebSocket. `viem` and `@x402/evm` are the same, and so are the results in `audit/sdk_results.json` (re-run on
   2026-12-11). No vector and no verdict changes.
+- Windows and Python 3.9 (found by the new CI jobs): every text file the tools open, and every text a child process
+  returns, is read and written as UTF-8 (Windows reads it in its ANSI code page, cp1252, and `check_schema.py` stopped
+  on a UnicodeDecodeError); child processes get `PYTHONIOENCODING=utf-8`; `discriminate_infinity.py` writes "∞" as
+  UTF-8. `fuzz_runner.py` read `sys.get_int_max_str_digits`, which Python 3.9.13 (macOS ARM) does not have: there it
+  now expects no limit. Each script of the suite was run on Linux with `open()` and the locale forced to cp1252 (it
+  failed before these changes: check_schema, check_docs, the runner checks, discriminate_infinity) and passes after.
+  No vector and no verdict changes.
+- It updates itself (it proposes, it does not apply): Dependabot every week for the Actions, pip (`.github`, the
+  Python adapter) and npm (the TypeScript adapter); `SOURCES.json` lists the x402 specification commit the vectors
+  follow, and `.github/workflows/sources-drift.yml` checks it every Thursday with `fonti.py` of omega-nucleo-comune. On
+  2026-12-12 `specs/` of x402-foundation/x402 had changed since `2178d4b` (the last change at 557f566); reading the
+  difference is a change of its own.
 
 ## 1.6.1 — 2026-11-29
 

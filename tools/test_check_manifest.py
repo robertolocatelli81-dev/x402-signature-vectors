@@ -18,7 +18,8 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def run(d, *args):
     p = subprocess.run([sys.executable, os.path.join(d, "tools", "check_manifest.py"), *args], cwd=d,
-                       capture_output=True, text=True, timeout=300)
+                       capture_output=True, text=True, timeout=300, encoding="utf-8",
+                       env={**os.environ, "PYTHONIOENCODING": "utf-8"})
     return p.returncode, p.stdout
 
 
@@ -27,15 +28,15 @@ def main():
     try:
         d = os.path.join(tmp, "s")
         shutil.copytree(BASE, d, ignore=shutil.ignore_patterns(".git", "__pycache__", ".xval"))
-        with open(os.path.join(d, ".git"), "w") as f:
+        with open(os.path.join(d, ".git"), "w", encoding="utf-8", newline="\n") as f:
             f.write("gitdir: /nonexistent/.git/worktrees/s\n")
         rc, out = run(d)
         assert rc == 0, f"worktree: la verifica deve passare con un FILE .git\n{out}"
         rc, out = run(d, "--genera")
         assert rc == 0, out
-        files = json.load(open(os.path.join(d, "manifest.json")))["files"]
+        files = json.load(open(os.path.join(d, "manifest.json"), encoding="utf-8"))["files"]
         assert ".git" not in files, "--genera ha registrato il file .git"
-        with open(os.path.join(d, "vectors", "zzz-planted.txt"), "w") as f:
+        with open(os.path.join(d, "vectors", "zzz-planted.txt"), "w", encoding="utf-8", newline="\n") as f:
             f.write("x\n")
         rc, out = run(d)
         assert rc == 1 and "NON DICHIARATO  vectors/zzz-planted.txt" in out, f"file piantato non visto\n{out}"

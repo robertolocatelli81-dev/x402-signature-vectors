@@ -91,8 +91,8 @@ def copy_suite(dst):
 
 
 def run(root, args, timeout=900):
-    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
-    p = subprocess.run([sys.executable, *args], cwd=root, capture_output=True, text=True, timeout=timeout, env=env)
+    env = {**{k: v for k, v in os.environ.items() if k != "PYTHONPATH"}, "PYTHONIOENCODING": "utf-8"}   # the parent reads UTF-8
+    p = subprocess.run([sys.executable, *args], cwd=root, capture_output=True, text=True, timeout=timeout, env=env, encoding="utf-8")
     return p.returncode, p.stdout + p.stderr
 
 
@@ -217,13 +217,13 @@ def probe(root, b1_path, tmp):
     code = ("import json,sys; sys.path.insert(0, sys.argv[1]); sys.path.insert(0, sys.argv[1] + '/lib');"
             "import verify as V\n"
             "out=[]\n"
-            "for t in json.load(open(sys.argv[2])):\n"
+            "for t in json.load(open(sys.argv[2], encoding='utf-8')):\n"
             "    try: out.append(list(V.verdetto_da_testo(t)[:3]))\n"
             "    except Exception as e: out.append(['raised', type(e).__name__])\n"
             "print(json.dumps(out))")
-    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    env = {**{k: v for k, v in os.environ.items() if k != "PYTHONPATH"}, "PYTHONIOENCODING": "utf-8"}   # the parent reads UTF-8
     p = subprocess.run([sys.executable, "-c", code, root, b1_path], capture_output=True, text=True, env=env,
-                       timeout=900)
+                       timeout=900, encoding="utf-8")
     b1 = json.loads(p.stdout) if p.returncode == 0 else ["probe failed", p.stderr[-300:]]
     d2 = os.path.join(tmp, "b2-" + os.path.basename(root))
     shutil.copytree(root, d2)
@@ -240,7 +240,7 @@ def main():
     try:
         b1_path = os.path.join(tmp, "b1.json")
         b1 = build_b1()
-        json.dump(b1, open(b1_path, "w"))
+        json.dump(b1, open(b1_path, "w", encoding="utf-8", newline="\n"))
         intact = os.path.join(tmp, "intact")
         copy_suite(intact)
         run(intact, ["tools/check_manifest.py", "--genera"])       # same treatment as every sabotaged copy

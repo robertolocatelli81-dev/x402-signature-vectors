@@ -136,7 +136,7 @@ class Base(unittest.TestCase):
         self.copy = os.path.join(self.d, "suite")
         shutil.copytree(BASE, self.copy, ignore=shutil.ignore_patterns(".git", "node_modules", "__pycache__"))
         self.log = os.path.join(self.d, "net.log")
-        open(self.log, "w").close()
+        open(self.log, "w", encoding="utf-8", newline="\n").close()
 
     def node(self, echo=None):
         srv = http.server.HTTPServer(("127.0.0.1", 0), type("N", (Node,), {"echo": echo}))
@@ -312,7 +312,7 @@ class Adapters(unittest.TestCase):
         self.assertEqual(R.ENV_ADAPTER, ("PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL"))
         for cmd, env in seen:
             self.assertIsInstance(env, dict)       # None would mean the whole environment
-            self.assertLessEqual(set(env), set(R.ENV_ADAPTER) | {"X402_TS_ENV"})
+            self.assertLessEqual(set(env), set(R.ENV_ADAPTER) | {"X402_TS_ENV", "PYTHONIOENCODING"})   # a constant
             self.assertEqual(found(ENVTOKEN.encode(), *cmd, *env, *env.values()), [], cmd[0])
         self.assertEqual(seen[0][1]["X402_TS_ENV"], "tools/adapters/typescript")
         if "PATH" in os.environ:
@@ -322,7 +322,7 @@ class Adapters(unittest.TestCase):
 def _code():
     """Every file of code of the repository, by its path relative to it (the tracked files when git is there)."""
     try:
-        names = subprocess.run(["git", "ls-files"], cwd=BASE, capture_output=True, text=True, timeout=60).stdout.split()
+        names = subprocess.run(["git", "ls-files"], cwd=BASE, capture_output=True, text=True, timeout=60, encoding="utf-8").stdout.split()
     except OSError:
         names = []
     if not names:
@@ -360,7 +360,8 @@ class Census(unittest.TestCase):
         """fails on 1.6.0: tools/run_sdk_adapters.py passed it on to the SDK adapters."""
         # children that run this repository's own code; the SDK adapters get adapter_env()
         who = {n for n, t in self.code.items() if re.search(r"os\.environ\.items\(\)|\*\*os\.environ|dict\(os\.environ", t)}
-        self.assertEqual(who, {"tools/fuzz_runner.py", "tools/positive_control.py", "tools/test_runner_compares.py"})
+        self.assertEqual(who, {"tools/fuzz_runner.py", "tools/positive_control.py", "tools/test_runner_compares.py",
+                               "tools/test_check_manifest.py", "tools/test_runner_schema.py"})   # + PYTHONIOENCODING
         self.assertNotRegex(self.code["tools/run_sdk_adapters.py"].split("def run_adapter")[1].split("\ndef ")[0],
                             r"os\.environ")
 

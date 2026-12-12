@@ -371,7 +371,7 @@ def main():
     v = parte_due(v, campi3)
     vdir = os.path.join(BASE, "vectors")
     for vec in v:
-        with open(os.path.join(vdir, vec["id"] + ".json"), "w") as f:
+        with open(os.path.join(vdir, vec["id"] + ".json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump(annota(vec), f, indent=2, ensure_ascii=False)
             f.write("\n")
     print(f"vettori 023-055 scritti: {len(v)}")
