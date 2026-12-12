@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(BASE, "tools"))
 from eip712 import keccak256, hash_struct, type_hash          # noqa: E402
 import secp256k1 as S
 from reject_reasons import annota  # noqa: E402
-from genera_vettori import (CHIAVE_TEST, K_DETERMINISTICO, CAMPI_DOMINIO, ASSET, DOM_USDC,  # noqa: E402
+from genera_vettori import (CAMPI_DOMINIO, ASSET, DOM_USDC,  # noqa: E402
                             TIPI_3009, indirizzo_test, firma, digest)
 
 ADDR = indirizzo_test()

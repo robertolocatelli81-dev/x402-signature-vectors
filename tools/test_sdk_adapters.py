@@ -18,7 +18,6 @@ Known answers (not SDK findings; they fail when the ADAPTER is wrong):
 """
 import json
 import os
-import subprocess
 import sys
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

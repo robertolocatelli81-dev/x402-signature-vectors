@@ -3,7 +3,7 @@
 L'input di un verificatore x402 arriva dalla rete. Una libreria che solleva un'eccezione non gestita
 invece di rifiutare e' un denial of service: basta un payload storto per fermare il facilitatore.
 """
-import json, os, random, string, sys, traceback
+import json, os, random, string, sys
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BASE)
 sys.path.insert(0, os.path.join(BASE, "lib"))

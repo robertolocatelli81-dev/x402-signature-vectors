@@ -20,17 +20,18 @@ def sha256(percorso):
 def genera():
     voci = {}
     for radice, _, file in os.walk(BASE):
+        radice_n = radice.replace(os.sep, "/")   # Windows: "\\" nei percorsi; esclusioni e chiavi sempre con "/"
         # Esclusi: .git, cache e il venv locale di cross-validazione (.xval); .github resta dentro.
         # node_modules: l'ambiente dell'adattatore TypeScript (`npm ci --prefix tools/adapters/typescript`), non la suite.
-        if any(p in radice for p in ("/.git/", "__pycache__", "/.xval", "/node_modules")) or radice.endswith("/.git"):
+        if any(p in radice_n + "/" for p in ("/.git/", "__pycache__", "/.xval/", "/node_modules/")):
             continue
         for f in sorted(file):
             # `.git` come FILE: in una worktree o in un submodule e' un puntatore ("gitdir: …"), non un file della suite
             # (13/11/2026: in una worktree la verifica dava "NON DICHIARATO .git" e --genera lo registrava).
             if f in ("manifest.json", ".git") or f.endswith((".pyc", ".log")):
                 continue
-            rel = os.path.relpath(os.path.join(radice, f), BASE)
-            voci[rel] = sha256(os.path.join(BASE, rel))
+            rel = os.path.relpath(os.path.join(radice, f), BASE).replace(os.sep, "/")
+            voci[rel] = sha256(os.path.join(radice, f))
     vettori = sorted(v for v in voci if v.startswith("vectors/"))
     return {"suite": "x402-signature-vectors", "version": "1.6.1",
             "counts": {"files": len(voci), "vectors": len(vettori)},

@@ -40,6 +40,50 @@ jobs:
       - name: Positive control of the point-at-infinity vectors (a defective recovery must ACCEPT them)
         run: python3 tools/discriminate_infinity.py
 
+  verify-systems:
+    # The stdlib suite of "verify" on the other systems and processors, oldest and newest Python published there.
+    # `python`, not `python3`: Windows has no python3 command.
+    name: verify ${{ matrix.os }} py${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04-arm, python-version: "3.9"}
+          - {os: ubuntu-24.04-arm, python-version: "3.14"}
+          - {os: macos-latest, python-version: "3.9"}
+          - {os: macos-latest, python-version: "3.14"}
+          - {os: macos-15-intel, python-version: "3.9"}
+          - {os: macos-26-intel, python-version: "3.14"}
+          - {os: windows-latest, python-version: "3.9"}
+          - {os: windows-latest, python-version: "3.14"}
+          - {os: windows-11-arm, python-version: "3.11"}
+          - {os: windows-11-arm, python-version: "3.14"}
+          - {os: ubuntu-latest, python-version: "3.14"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "${{ matrix.python-version }}" }
+      - name: suite (integrity, schema, spec, docs, conformance, rebuild, runner, audit, fuzz, infinity control)
+        shell: bash
+        run: |
+          for t in tools/check_manifest.py tools/test_check_manifest.py tools/check_schema.py tools/check_spec.py \
+                   tools/check_docs.py verify.py "tools/genera_vettori_onchain.py --confronta" \
+                   tools/test_runner_compares.py tools/test_runner_schema.py tools/audit_spec_examples.py \
+                   tools/fuzz_runner.py tools/discriminate_infinity.py; do
+            echo "::group::$t"; python $t; echo "::endgroup::"
+          done
+
+  lint:
+    name: ruff (syntax errors, undefined and unused names)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.13" }
+      - run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r .github/lint-requirements.txt
+      - run: ruff check --no-cache --select F,E9 .
+
   positive-control:
     # 18 sabotages of lib/, verify.py and the runner, one per fresh copy: every one must be caught by a gate above
     # and change behaviour on a batch that is not the vectors (audit/POSITIVE_CONTROL.md). About 30 minutes.
@@ -73,6 +117,13 @@ jobs:
       matrix:
         os: [ubuntu, macos-latest, windows-latest]
         python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+        include:   # the other processor of each system: oldest and newest Python published there
+          - {os: ubuntu-24.04-arm, python-version: "3.9"}
+          - {os: ubuntu-24.04-arm, python-version: "3.14"}
+          - {os: macos-15-intel, python-version: "3.9"}
+          - {os: macos-26-intel, python-version: "3.14"}
+          - {os: windows-11-arm, python-version: "3.11"}
+          - {os: windows-11-arm, python-version: "3.14"}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

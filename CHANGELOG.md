@@ -6,6 +6,14 @@ recorded here, so a verdict recorded against v0.2.0 stays meaningful.
 
 ## Unreleased
 
+- CI: the stdlib suite (integrity gate, schema, spec, docs, conformance run, rebuild, runner checks, audit, fuzz,
+  infinity control) now also runs on Linux ARM64, macOS ARM and Intel, Windows x64 and ARM64, oldest and newest Python
+  published there; the secrets test gains the same systems; ruff (syntax errors, undefined and unused names) gates
+  every push. Four unused imports removed from tools/.
+- tools/check_manifest.py: paths are compared and recorded with "/" on every system (the exclusions of .git, caches
+  and node_modules were written for "/", and Windows gives "\\"); .gitattributes keeps every file byte for byte on
+  checkout (a CRLF conversion would change the sha256 the manifest pins). The gate had never run on Windows before
+  this change. No vector and no verdict changes.
 - The environment of the TypeScript SDK adapter (a test of this repository; the vectors do not need it) installs `ws` 8.23.1
   in place of 8.21.0, which `viem` 2.57.19 pins: GHSA-37g9-w4hg-h9qr, memory exhaustion in a WebSocket peer. The adapter
   opens no WebSocket. `viem` and `@x402/evm` are the same, and so are the results in `audit/sdk_results.json` (re-run on
