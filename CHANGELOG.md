@@ -28,8 +28,10 @@ recorded here, so a verdict recorded against v0.2.0 stays meaningful.
 - It updates itself (it proposes, it does not apply): Dependabot every week for the Actions, pip (`.github`, the
   Python adapter) and npm (the TypeScript adapter); `SOURCES.json` lists the x402 specification commit the vectors
   follow, and `.github/workflows/sources-drift.yml` checks it every Thursday with `fonti.py` of omega-nucleo-comune. On
-  2026-12-12 `specs/` of x402-foundation/x402 had changed since `2178d4b` (the last change at 557f566); reading the
-  difference is a change of its own.
+  2026-12-14 `specs/` of x402-foundation/x402 was at `605b11e`. From `2178d4b` to `605b11e` the documents the vectors
+  follow (`x402-specification-v1.md` and `-v2.md`, `transports-v1/` and `-v2/`, `scheme_exact.md`,
+  `scheme_exact_evm.md`, `eip2612_gas_sponsoring.md`) changed in two lines of `scheme_exact.md`: TRON in the list of
+  networks, and the client rule for `splits`, which no vector uses. `SOURCES.json` now pins `605b11e`.
 
 ## 1.6.1 — 2026-11-29
 
