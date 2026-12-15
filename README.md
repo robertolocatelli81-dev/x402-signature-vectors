@@ -116,9 +116,11 @@ The other gates (`tools/check_manifest.py`, `check_schema.py`, `check_docs.py`, 
 ## Evidence
 
 - **CI**: [`conformance.yml`](.github/workflows/conformance.yml) runs on every push, every pull request and every
-  Monday, in five jobs: `verify` (stdlib only), `positive-control` (the gates against 18 sabotages),
+  Monday, in seven jobs: `verify` (stdlib only), `verify-systems` (the same suite on Linux ARM64, macOS ARM and Intel,
+  Windows x64 and ARM64), `lint` (ruff), `positive-control` (the gates against 18 sabotages),
   `crossvalidate` (with the reference libraries), `sdk` (the two official SDKs, pinned) and, from v1.6.1, `secrets`
-  (`tools/test_secrets.py` on Linux, macOS and Windows, Python 3.9 to 3.14). The first four passed on the
+  (`tools/test_secrets.py` on Linux, macOS and Windows, Python 3.9 to 3.14). `verify`, `positive-control`,
+  `crossvalidate` and `sdk` passed on the
   v1.6.0 tag (run 45066675644, 22 November 2026, commit `fefca87`).
 - **Releases**: [v1.6.0](https://github.com/robertolocatelli81-dev/x402-signature-vectors/releases/tag/v1.6.0)
   (tag on `fefca87`, 22 November 2026; changes in [`CHANGELOG.md`](CHANGELOG.md)),
@@ -245,7 +247,8 @@ shift, wrong-chain domain), the set covers:
 - **secp256k1** against a non-circular control: sign with a known key, recover, compare the address.
 
 `tools/check_manifest.py` is fail-closed: every file's sha256 must match `manifest.json`, counts must
-reconcile, and an undeclared file is a failure.
+reconcile, and an undeclared file is a failure (folders named `.git`, `__pycache__`, `.xval` and `node_modules`
+inside the suite are not read: they hold the tools' environments, not the suite).
 
 ## Guarantees and assumptions
 

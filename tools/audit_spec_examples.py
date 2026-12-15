@@ -212,7 +212,7 @@ def main(argv):
     dati = {"upstream": "x402-foundation/x402", "commit": PINNED, "firma": FIRMA, "atteso": FROM,
             "casi": ris, "conteggio": conteggio}
     if argv[:1] == ["--scrivi"]:
-        with open(OUT, "w", encoding="utf-8") as fh:
+        with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(dati, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
         print("scritto", os.path.relpath(OUT, BASE))

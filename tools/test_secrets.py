@@ -189,7 +189,7 @@ class TheSearchFinds(Base):
         path = os.path.join(self.copy, TOOL)
         with open(path, encoding="utf-8") as f:
             text = f.read()
-        with open(path, "w", encoding="utf-8") as f:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(text.replace("\nimport sys\n", "\nimport sys\nprint(sys.argv)\n", 1))
         p = self.run_tool("--confronta", "http://127.0.0.1:1/v2/" + APIKEY)
         with self.assertRaises(AssertionError):

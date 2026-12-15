@@ -142,7 +142,7 @@ def main(argv):
         return 1
     data = {"sdk_versions": VERSIONS, "summary": summary, "results": results}
     if argv[:1] == ["--scrivi"]:
-        with open(OUT, "w", encoding="utf-8") as fh:
+        with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(data, fh, indent=1, ensure_ascii=False)
             fh.write("\n")
         print("scritto", os.path.relpath(OUT, BASE))

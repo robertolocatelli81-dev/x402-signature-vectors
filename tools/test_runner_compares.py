@@ -48,12 +48,12 @@ def main():
             v["expected"][field] = value
             if field == "verdict":
                 v["expected"]["reject_reason"] = "signer_mismatch"
-            with open(p, "w", encoding="utf-8") as fh:
+            with open(p, "w", encoding="utf-8", newline="\n") as fh:
                 json.dump(v, fh, indent=2, ensure_ascii=False)
             rc, out = run(d)
             rows = [ln for ln in out.splitlines() if "FALLITO" in ln]
             assert rc == 1 and len(rows) == 1 and rows[0].startswith(vid), (vid, field, rc, rows)
-            with open(p, "w", encoding="utf-8") as fh:
+            with open(p, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(orig)
         print(f"runner: {len(PLANTS)}/{len(PLANTS)} attese sbagliate (classe, indirizzo, verdetto, type_hash, domain_separator) -> FALLITO sul vettore "
               f"giusto; suite intatta verde")

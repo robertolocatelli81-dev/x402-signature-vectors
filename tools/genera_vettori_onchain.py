@@ -202,7 +202,7 @@ def _main(argv):
     if argv[:1] == ["--raccogli"]:
         src = from_chain(argv[1], argv[2:])
         check_sources(src)
-        with open(SOURCES, "w", encoding="utf-8") as fh:
+        with open(SOURCES, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(src, fh, indent=2)
             fh.write("\n")
         print(f"scritto {os.path.relpath(SOURCES, BASE)}: {len(src['transactions'])} transazioni")
@@ -227,7 +227,7 @@ def _main(argv):
         print(f"vettori onchain identici alla ricostruzione dalle fonti: {len(src['transactions'])}")
         return 0
     for vec in vectors(src):
-        with open(os.path.join(vdir, vec["id"] + ".json"), "w", encoding="utf-8") as fh:
+        with open(os.path.join(vdir, vec["id"] + ".json"), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(annota(vec), fh, indent=2, ensure_ascii=False)
         print(f"  {vec['id']:52s} {vec['expected']['verdict']}")
     return 0

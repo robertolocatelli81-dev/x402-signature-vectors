@@ -20,10 +20,13 @@ def sha256(percorso):
 def genera():
     voci = {}
     for radice, _, file in os.walk(BASE):
-        radice_n = radice.replace(os.sep, "/")   # Windows: "\\" nei percorsi; esclusioni e chiavi sempre con "/"
+        # Il percorso DENTRO la suite, con "/" su ogni sistema (Windows da' "\\"). Relativo a BASE: con il percorso
+        # assoluto una suite posata sotto ".../node_modules/..." (o .git, .xval, __pycache__) escludeva ogni file e il
+        # cancello passava con qualunque file piantato (15/12/2026).
+        radice_n = "/" + os.path.relpath(radice, BASE).replace(os.sep, "/")
         # Esclusi: .git, cache e il venv locale di cross-validazione (.xval); .github resta dentro.
         # node_modules: l'ambiente dell'adattatore TypeScript (`npm ci --prefix tools/adapters/typescript`), non la suite.
-        if any(p in radice_n + "/" for p in ("/.git/", "__pycache__", "/.xval/", "/node_modules/")):
+        if any(p in radice_n + "/" for p in ("/.git/", "/__pycache__/", "/.xval/", "/node_modules/")):
             continue
         for f in sorted(file):
             # `.git` come FILE: in una worktree o in un submodule e' un puntatore ("gitdir: …"), non un file della suite

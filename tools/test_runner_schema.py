@@ -27,12 +27,12 @@ def main():
         for where in ("", "eip712", "expected"):
             v = json.loads(orig)
             (v if not where else v[where])[KEY] = 1
-            with open(os.path.join(vdir, first), "w", encoding="utf-8") as f:
+            with open(os.path.join(vdir, first), "w", encoding="utf-8", newline="\n") as f:
                 json.dump(v, f, ensure_ascii=False, indent=1)
             rc, out = run(d)
             row = [l for l in out.splitlines() if "FALLITO" in l]
             assert rc == 1 and len(row) == 1 and KEY in row[0], (where or "top", rc, row)
-            with open(os.path.join(vdir, first), "w", encoding="utf-8") as f:
+            with open(os.path.join(vdir, first), "w", encoding="utf-8", newline="\n") as f:
                 f.write(orig)
         # 13/11/2026: three more ways a vector file could pass the runner with a second reading. Each must be FALLITO.
         altri = []
@@ -52,12 +52,12 @@ def main():
         altri.append(("annidato 65 livelli", orig.rstrip()[:-1].rstrip() + ',\n "x": ' + "[" * 65 + "]" * 65 + "\n}\n",
                       "non leggibile"))
         for nome, testo, segno in altri:
-            with open(os.path.join(vdir, first), "w", encoding="utf-8") as f:
+            with open(os.path.join(vdir, first), "w", encoding="utf-8", newline="\n") as f:
                 f.write(testo)
             rc, out = run(d)
             row = [l for l in out.splitlines() if "FALLITO" in l]
             assert rc == 1 and len(row) == 1 and segno in row[0], (nome, rc, row)
-            with open(os.path.join(vdir, first), "w", encoding="utf-8") as f:
+            with open(os.path.join(vdir, first), "w", encoding="utf-8", newline="\n") as f:
                 f.write(orig)
         print("runner chiuso: 3/3 campi non previsti -> FALLITO con il campo nominato; "
               f"{len(altri)}/{len(altri)} seconde letture o testi non leggibili (membro di tipo, a capo finale, membro "

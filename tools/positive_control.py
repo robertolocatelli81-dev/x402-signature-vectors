@@ -208,7 +208,7 @@ def corrupt_b2(vdir):
             e["type_hash"] = "0x" + "ab" * 32
         else:
             v["x_planted"] = 1
-        with open(p, "w", encoding="utf-8") as fh:
+        with open(p, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(v, fh, indent=2, ensure_ascii=False)
 
 
@@ -260,7 +260,7 @@ def main():
             if src.count(old) != 1:
                 print(f"{sid}: patch target found {src.count(old)} times in {rel}")
                 return 1
-            open(p, "w", encoding="utf-8").write(src.replace(old, new))
+            open(p, "w", encoding="utf-8", newline="\n").write(src.replace(old, new))
             run(d, ["tools/check_manifest.py", "--genera"])
             f = gates(d)
             b1d, b2d = probe(d, b1_path, tmp)

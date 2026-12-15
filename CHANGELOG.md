@@ -7,13 +7,18 @@ recorded here, so a verdict recorded against v0.2.0 stays meaningful.
 ## Unreleased
 
 - CI: the stdlib suite (integrity gate, schema, spec, docs, conformance run, rebuild, runner checks, audit, fuzz,
-  infinity control) now also runs on Linux ARM64, macOS ARM and Intel, Windows x64 and ARM64, oldest and newest Python
-  published there; the secrets test gains the same systems; ruff (syntax errors, undefined and unused names) gates
-  every push. Four unused imports removed from tools/.
+  infinity control) now also runs on Linux ARM64, macOS ARM and Intel, Windows x64 and ARM64, on Python 3.9 and 3.14
+  (3.11 and 3.14 on Windows ARM64, which has no older build); the secrets test gains Linux ARM64, macOS Intel and
+  Windows ARM64; ruff (syntax errors, undefined and unused names) gates every push. Four unused imports removed from
+  tools/. Python 3.15 is not in the matrix yet.
 - tools/check_manifest.py: paths are compared and recorded with "/" on every system (the exclusions of .git, caches
   and node_modules were written for "/", and Windows gives "\\"); .gitattributes keeps every file byte for byte on
   checkout (a CRLF conversion would change the sha256 the manifest pins). The gate had never run on Windows before
-  this change. No vector and no verdict changes.
+  this change. The exclusions now look at the path inside the suite and at whole folder names: a copy that sat under
+  a folder named `node_modules`, `.xval`, `.git` or `__pycache__` had every file excluded, so the gate passed with any
+  file planted in it and `--genera` wrote a manifest of 0 files (measured on 1.6.1 and before this change; a file the
+  manifest lists was still compared); `tools/test_check_manifest.py` plants the cases. Every text-mode
+  write of the tools now sets `newline="\n"` (13 did not). No vector and no verdict changes.
 - The environment of the TypeScript SDK adapter (a test of this repository; the vectors do not need it) installs `ws` 8.23.1
   in place of 8.21.0, which `viem` 2.57.19 pins: GHSA-37g9-w4hg-h9qr, memory exhaustion in a WebSocket peer. The adapter
   opens no WebSocket. `viem` and `@x402/evm` are the same, and so are the results in `audit/sdk_results.json` (re-run on
@@ -22,8 +27,8 @@ recorded here, so a verdict recorded against v0.2.0 stays meaningful.
   returns, is read and written as UTF-8 (Windows reads it in its ANSI code page, cp1252, and `check_schema.py` stopped
   on a UnicodeDecodeError); child processes get `PYTHONIOENCODING=utf-8`; `discriminate_infinity.py` writes "∞" as
   UTF-8. `fuzz_runner.py` read `sys.get_int_max_str_digits`, which Python 3.9.13 (macOS ARM) does not have: there it
-  now expects no limit. Each script of the suite was run on Linux with `open()` and the locale forced to cp1252 (it
-  failed before these changes: check_schema, check_docs, the runner checks, discriminate_infinity) and passes after.
+  now expects no limit. Each script of the suite was run on Linux with `open()` and the locale forced to cp1252
+  (check_schema, check_docs and discriminate_infinity failed before these changes) and passes after.
   No vector and no verdict changes.
 - It updates itself (it proposes, it does not apply): Dependabot every week for the Actions, pip (`.github`, the
   Python adapter) and npm (the TypeScript adapter); `SOURCES.json` lists the x402 specification commit the vectors
@@ -31,7 +36,11 @@ recorded here, so a verdict recorded against v0.2.0 stays meaningful.
   2026-12-14 `specs/` of x402-foundation/x402 was at `605b11e`. From `2178d4b` to `605b11e` the documents the vectors
   follow (`x402-specification-v1.md` and `-v2.md`, `transports-v1/` and `-v2/`, `scheme_exact.md`,
   `scheme_exact_evm.md`, `eip2612_gas_sponsoring.md`) changed in two lines of `scheme_exact.md`: TRON in the list of
-  networks, and the client rule for `splits`, which no vector uses. `SOURCES.json` now pins `605b11e`.
+  networks, and the client rule for `splits`, which no vector uses. `SOURCES.json` now pins `605b11e`. The audit of
+  the specification examples stays at `2178d4b`: at `605b11e` the reused signature is still there 15 times in 13
+  documents, and one of the 15 cases moved (`schemes/upto/scheme_upto_evm.md`, line 120 to line 387, its `extra` now
+  with `assetTransferMethod`), so `tools/audit_spec_examples.py --specs` confirms the provenance on a checkout of
+  `2178d4b` and not of `605b11e`.
 
 ## 1.6.1 — 2026-11-29
 
