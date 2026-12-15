@@ -6,6 +6,9 @@ on:
   schedule:
     - cron: "0 6 * * 1"          # lunedì mattina: i vettori non devono marcire in silenzio
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -41,7 +44,7 @@ jobs:
         run: python3 tools/discriminate_infinity.py
 
   verify-systems:
-    # The stdlib suite of "verify" on the other systems and processors, Python 3.9 and 3.14 (Windows ARM64 has no
+    # The stdlib suite of "verify" on the other systems and processors, Python 3.9 and 3.15 (Windows ARM64 has no
     # build older than 3.11).
     # `python`, not `python3`: Windows has no python3 command.
     name: verify ${{ matrix.os }} py${{ matrix.python-version }}
@@ -51,16 +54,16 @@ jobs:
       matrix:
         include:
           - {os: ubuntu-24.04-arm, python-version: "3.9"}
-          - {os: ubuntu-24.04-arm, python-version: "3.14"}
+          - {os: ubuntu-24.04-arm, python-version: "3.15"}
           - {os: macos-latest, python-version: "3.9"}
-          - {os: macos-latest, python-version: "3.14"}
+          - {os: macos-latest, python-version: "3.15"}
           - {os: macos-15-intel, python-version: "3.9"}
-          - {os: macos-26-intel, python-version: "3.14"}
+          - {os: macos-26-intel, python-version: "3.15"}
           - {os: windows-latest, python-version: "3.9"}
-          - {os: windows-latest, python-version: "3.14"}
+          - {os: windows-latest, python-version: "3.15"}
           - {os: windows-11-arm, python-version: "3.11"}
-          - {os: windows-11-arm, python-version: "3.14"}
-          - {os: ubuntu-latest, python-version: "3.14"}
+          - {os: windows-11-arm, python-version: "3.15"}
+          - {os: ubuntu-latest, python-version: "3.15"}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -117,14 +120,14 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu, macos-latest, windows-latest]
-        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
-        include:   # the other processor of each system: 3.9 (3.11 on Windows ARM64) and 3.14
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+        include:   # the other processor of each system: 3.9 (3.11 on Windows ARM64) and 3.15
           - {os: ubuntu-24.04-arm, python-version: "3.9"}
-          - {os: ubuntu-24.04-arm, python-version: "3.14"}
+          - {os: ubuntu-24.04-arm, python-version: "3.15"}
           - {os: macos-15-intel, python-version: "3.9"}
-          - {os: macos-26-intel, python-version: "3.14"}
+          - {os: macos-26-intel, python-version: "3.15"}
           - {os: windows-11-arm, python-version: "3.11"}
-          - {os: windows-11-arm, python-version: "3.14"}
+          - {os: windows-11-arm, python-version: "3.15"}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

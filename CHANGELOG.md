@@ -7,10 +7,10 @@ recorded here, so a verdict recorded against v0.2.0 stays meaningful.
 ## Unreleased
 
 - CI: the stdlib suite (integrity gate, schema, spec, docs, conformance run, rebuild, runner checks, audit, fuzz,
-  infinity control) now also runs on Linux ARM64, macOS ARM and Intel, Windows x64 and ARM64, on Python 3.9 and 3.14
-  (3.11 and 3.14 on Windows ARM64, which has no older build); the secrets test gains Linux ARM64, macOS Intel and
-  Windows ARM64; ruff (syntax errors, undefined and unused names) gates every push. Four unused imports removed from
-  tools/. Python 3.15 is not in the matrix yet.
+  infinity control) now also runs on Linux ARM64, macOS ARM and Intel, Windows x64 and ARM64, on Python 3.9 and 3.15
+  (3.11 and 3.15 on Windows ARM64, which has no older build); the secrets test gains Linux ARM64, macOS Intel,
+  Windows ARM64 and Python 3.15; ruff (syntax errors, undefined and unused names) gates every push. Four unused
+  imports removed from tools/. The workflow's token is read-only by declaration (`permissions: contents: read`).
 - tools/check_manifest.py: paths are compared and recorded with "/" on every system (the exclusions of .git, caches
   and node_modules were written for "/", and Windows gives "\\"); .gitattributes keeps every file byte for byte on
   checkout (a CRLF conversion would change the sha256 the manifest pins). The gate had never run on Windows before

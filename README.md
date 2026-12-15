@@ -119,7 +119,7 @@ The other gates (`tools/check_manifest.py`, `check_schema.py`, `check_docs.py`, 
   Monday, in seven jobs: `verify` (stdlib only), `verify-systems` (the same suite on Linux ARM64, macOS ARM and Intel,
   Windows x64 and ARM64), `lint` (ruff), `positive-control` (the gates against 18 sabotages),
   `crossvalidate` (with the reference libraries), `sdk` (the two official SDKs, pinned) and, from v1.6.1, `secrets`
-  (`tools/test_secrets.py` on Linux, macOS and Windows, Python 3.9 to 3.14). `verify`, `positive-control`,
+  (`tools/test_secrets.py` on Linux, macOS and Windows, Python 3.9 to 3.15). `verify`, `positive-control`,
   `crossvalidate` and `sdk` passed on the
   v1.6.0 tag (run 45066675644, 22 November 2026, commit `fefca87`).
 - **Releases**: [v1.6.0](https://github.com/robertolocatelli81-dev/x402-signature-vectors/releases/tag/v1.6.0)
