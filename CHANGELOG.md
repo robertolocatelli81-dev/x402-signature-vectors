@@ -33,14 +33,14 @@ recorded here, so a verdict recorded against v0.2.0 stays meaningful.
 - It updates itself (it proposes, it does not apply): Dependabot every week for the Actions, pip (`.github`, the
   Python adapter) and npm (the TypeScript adapter); `SOURCES.json` lists the x402 specification commit the vectors
   follow, and `.github/workflows/sources-drift.yml` checks it every Thursday with `fonti.py` of omega-nucleo-comune. On
-  2026-12-14 `specs/` of x402-foundation/x402 was at `605b11e`. From `2178d4b` to `605b11e` the documents the vectors
+  2026-12-15 `specs/` of x402-foundation/x402 was at `737fae0`. From `2178d4b` to `737fae0` the documents the vectors
   follow (`x402-specification-v1.md` and `-v2.md`, `transports-v1/` and `-v2/`, `scheme_exact.md`,
   `scheme_exact_evm.md`, `eip2612_gas_sponsoring.md`) changed in two lines of `scheme_exact.md`: TRON in the list of
-  networks, and the client rule for `splits`, which no vector uses. `SOURCES.json` now pins `605b11e`. The audit of
-  the specification examples stays at `2178d4b`: at `605b11e` the reused signature is still there 15 times in 13
+  networks, and the client rule for `splits`, which no vector uses. `SOURCES.json` now pins `737fae0`. The audit of
+  the specification examples stays at `2178d4b`: at `737fae0` the reused signature is still there 15 times in 13
   documents, and one of the 15 cases moved (`schemes/upto/scheme_upto_evm.md`, line 120 to line 387, its `extra` now
   with `assetTransferMethod`), so `tools/audit_spec_examples.py --specs` confirms the provenance on a checkout of
-  `2178d4b` and not of `605b11e`.
+  `2178d4b` and not of `737fae0`.
 
 ## 1.6.1 — 2026-11-29
 

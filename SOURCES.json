@@ -5,7 +5,7 @@
       "id": "x402-specs",
       "kind": "github-commit",
       "ref": "x402-foundation/x402@main:specs",
-      "pinned": "605b11ec51942e475b5f5c2246263a032ffe276a",
+      "pinned": "737fae0faf2fab5ea7e81e99e8b4d39ba32432a3",
       "why": "specs/ of x402 as last read (CHANGELOG); the vectors and the audit were written at 2178d4b (README)"
     },
     {
