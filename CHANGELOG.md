@@ -4,7 +4,7 @@ Vectors are versioned so that an implementation can state *which* set it passes.
 stable and never reused: a vector that turns out to be wrong is corrected in place and the change is
 recorded here, so a verdict recorded against v0.2.0 stays meaningful.
 
-## Unreleased
+## 1.6.2 — 2026-12-15
 
 - CI: the stdlib suite (integrity gate, schema, spec, docs, conformance run, rebuild, runner checks, audit, fuzz,
   infinity control) now also runs on Linux ARM64, macOS ARM and Intel, Windows x64 and ARM64, on Python 3.9 and 3.15

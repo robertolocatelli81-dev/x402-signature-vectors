@@ -122,7 +122,9 @@ The other gates (`tools/check_manifest.py`, `check_schema.py`, `check_docs.py`, 
   (`tools/test_secrets.py` on Linux, macOS and Windows, Python 3.9 to 3.15). `verify`, `positive-control`,
   `crossvalidate` and `sdk` passed on the
   v1.6.0 tag (run 45066675644, 22 November 2026, commit `fefca87`).
-- **Releases**: [v1.6.0](https://github.com/robertolocatelli81-dev/x402-signature-vectors/releases/tag/v1.6.0)
+- **Releases**: [v1.6.1](https://github.com/robertolocatelli81-dev/x402-signature-vectors/releases/tag/v1.6.1)
+  (tag on `07af95d`, 29 November 2026),
+  [v1.6.0](https://github.com/robertolocatelli81-dev/x402-signature-vectors/releases/tag/v1.6.0)
   (tag on `fefca87`, 22 November 2026; changes in [`CHANGELOG.md`](CHANGELOG.md)),
   [v1.5.0](https://github.com/robertolocatelli81-dev/x402-signature-vectors/releases/tag/v1.5.0)
   (tag on `ec53f20`, 13 November 2026) and
@@ -130,7 +132,7 @@ The other gates (`tools/check_manifest.py`, `check_schema.py`, `check_docs.py`, 
   12 November 2026). Each GitHub release carries the tarball made by `git archive --format=tar.gz` of its tag and
   its `SHA256SUMS`.
 - **Archive**: Zenodo, concept DOI [10.5281/zenodo.24172853](https://doi.org/10.5281/zenodo.24172853) (resolves to
-  the latest version), v1.6.0 DOI [10.5281/zenodo.24449326](https://doi.org/10.5281/zenodo.24449326), v1.5.0 DOI [10.5281/zenodo.24199019](https://doi.org/10.5281/zenodo.24199019), v1.4.0 DOI
+  the latest version), v1.6.1 DOI [10.5281/zenodo.24651671](https://doi.org/10.5281/zenodo.24651671), v1.6.0 DOI [10.5281/zenodo.24449326](https://doi.org/10.5281/zenodo.24449326), v1.5.0 DOI [10.5281/zenodo.24199019](https://doi.org/10.5281/zenodo.24199019), v1.4.0 DOI
   [10.5281/zenodo.24172854](https://doi.org/10.5281/zenodo.24172854). Citation
   metadata: [`CITATION.cff`](CITATION.cff).
 - **Cross-validation of `lib/`** (Keccak-256, EIP-712 and secp256k1 written here in the standard library), against
@@ -208,7 +210,7 @@ test private key  0x4646…4646   (published on purpose: a conformance vector mu
 test address      0x9d8a62f656a8d1615c1294fd71e9cfb3e4855a4f
 ```
 
-Current set: **85 vectors — 34 `accept`, 51 `reject`** (v1.6.1), the same vectors as v1.6.0, against
+Current set: **85 vectors — 34 `accept`, 51 `reject`** (v1.6.2), the same vectors as v1.6.0, against
 [`schema/vector.schema.json`](schema/vector.schema.json).
 
 Beyond message-binding mutations (amount off by one, substituted recipient, one-second validity

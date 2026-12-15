@@ -1,6 +1,6 @@
 {
   "suite": "x402-signature-vectors",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "counts": {
     "files": 141,
     "vectors": 85
@@ -13,11 +13,11 @@
     ".github/workflows/sources-drift.yml": "a6bd94b2545e2e746964174fa63cd26b39678aa2c525fa6bc55965bc99caeaf8",
     ".gitignore": "baeb6ba1424f5d03bf2180f763eb41b35abd12a270fd03ed54983be0e4bbb70e",
     ".gitleaks.toml": "897622f6d5d20265f81c32a00a05cba6a8cb6355ceba9121d8ff745522e05c13",
-    "CHANGELOG.md": "6fc3593f471f9ef97662923351a9412e9b67f222ef16d0472a1f9262f5350b36",
-    "CITATION.cff": "8a9ec9da56f3270548faeb66062affa01d69a8d4d0ec83be4a448fb7e5fe38df",
+    "CHANGELOG.md": "30fd70a5b0670f2b6922ee4bdbbb96d404059f00da5e422bff60dcceb199b933",
+    "CITATION.cff": "9d444f1a5088d613a84eb2b44cf5aed54d375cd030bd997faeafed239c285e23",
     "LICENSE": "b7e03adc9d081de26a861b20364cb45f9ec702bf3d44c981158d54a172db2187",
     "NOTICE": "9f5f4638f827405ed013824e687d45889e2e9647efe9e4217726f3a6087896f8",
-    "README.md": "af7b049cae62f8feb257d07023e6b42f3741b989f93a4a884b2080d9562fe3d6",
+    "README.md": "176f43a1c94e4543473e388df9716162d583572a05a5970997a1ecc02ec0be09",
     "SECURITY.md": "260ac2c59c70d22acd2dbcb7b51d721eb61badfad1fde5161d211a852751619c",
     "SOURCES.json": "e40490e358ef30d79b57c291b336d1aeabb8c42915ab55269e25ee4d88ace2ec",
     "SPEC.md": "cab4393815a282cc8b3636a65005cc41a9d9fc7527ed0298cbe5983a0b5c24c6",
@@ -40,7 +40,7 @@
     "tools/adapters/typescript/package.json": "d23b3b54b0231b45ba6c2c4c0e9a7aa4a5e751ff01bdf3e4d2537c0db24135ea",
     "tools/audit_spec_examples.py": "8c314dd15893988d44e9ef201f9d175169f1e7c988117d08a6e1efd12ccb05c5",
     "tools/check_docs.py": "460bdc8de288752c4b8099b854562433a9f864636b44a8a23bb1dc46418a2541",
-    "tools/check_manifest.py": "89de2a49c0cd3504b450a48d51cee64a66c11e105e26fcc10e5a3209997fb661",
+    "tools/check_manifest.py": "92a4f1652f36b19c509a24d6f2151f52246836e0f8b60b31e3bf7a02a66719ce",
     "tools/check_schema.py": "90b72c0533c7c349249db00893cccbf489988f23f4759242bb0172f5065a6aa3",
     "tools/check_spec.py": "c90ddde19b2bb895c251971edce00f00874a994eb6041d60629a61cd55ad51c8",
     "tools/crossvalidate.py": "e5975511de7ff706815d7d5ddf6730e99aa76ed4c793204680abd41618363c9a",
