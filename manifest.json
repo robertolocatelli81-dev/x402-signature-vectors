@@ -60,7 +60,7 @@
     "tools/test_runner_compares.py": "021ff4518725890ae590030525595748ac8d565035e74cbf03bdd3b625fd5612",
     "tools/test_runner_schema.py": "0e92cfab6552aeb9ec1b1ebc739f0f07287ae1e4656fedb876e50d4d965a00e2",
     "tools/test_sdk_adapters.py": "dc44c25ab55c704b5aa374d74ba89dd2bc6fbd9eff82fd35df192851a53ebee5",
-    "tools/test_sdk_versions.py": "a3f95379812bda23777108daded1068a26c9f6b1be1e1680048f83fac1263d79",
+    "tools/test_sdk_versions.py": "a03eb930767fa7d8f7882f0ed4d1485bc6e4eed7f8096ea9255b73de10145b90",
     "tools/test_secrets.py": "787016c4827fbc631c4d04f0925feec3bf82db5d1df403e4aa306dd8d8d10e6e",
     "vectors/001-eip3009-spec-example.json": "16f3581af0fe84d0081d460308a91f50bb5ed7a6ce4e5cba06148766c2cb1457",
     "vectors/002-eip2612-spec-example.json": "ef2ab43beb74b0231d538d2592e925b4264ca2e5094289b21924b485e182088c",

@@ -8,11 +8,17 @@ Until 2026-12-19 tools/run_sdk_adapters.py wrote VERSIONS into audit/sdk_results
 installed: with @x402/evm 2.34.0 installed it still confirmed a result file that says 2.31.0 (measured). Every
 pinned package is planted missing, at another version, and in near spellings of its version; each must be named.
 """
+import contextlib
+import io
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
+import venv
+from unittest import mock
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(BASE, "tools"))
@@ -72,6 +78,45 @@ class Versions(unittest.TestCase):
             # An interpreter that does not start gives None, not an exception.
             self.assertEqual(R.installed_versions(d, os.path.join(d, "no-python"))["python"],
                              {n: None for n in R.PINNED["python"]})
+
+    def test_python_reader_on_a_planted_venv(self):
+        # A real interpreter (a venv of this Python, no pip) with the distribution metadata of the pins planted in it.
+        with tempfile.TemporaryDirectory() as d:
+            venv.EnvBuilder(with_pip=False).create(d)
+            py = os.path.join(d, "Scripts", "python.exe") if os.name == "nt" else os.path.join(d, "bin", "python")
+            site = subprocess.run([py, "-I", "-c", "import sysconfig; print(sysconfig.get_paths()['purelib'])"],
+                                  capture_output=True, text=True, check=True).stdout.strip()
+
+            def plant(name, ver):
+                for old in [x for x in os.listdir(site) if x.startswith(name.replace("-", "_") + "-")]:
+                    shutil.rmtree(os.path.join(site, old))
+                meta = os.path.join(site, f"{name.replace('-', '_')}-{ver}.dist-info")
+                os.makedirs(meta)
+                with open(os.path.join(meta, "METADATA"), "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write(f"Metadata-Version: 2.1\nName: {name}\nVersion: {ver}\n")
+
+            for name, ver in R.PINNED["python"].items():
+                plant(name, ver)
+            self.assertEqual(R.installed_versions(d, py)["python"], R.PINNED["python"])
+            for name, ver in R.PINNED["python"].items():
+                plant(name, ver + ".1")
+                p = R.version_problems({"typescript": R.PINNED["typescript"],
+                                        "python": R.installed_versions(d, py)["python"]})
+                self.assertEqual(len(p), 1, (name, p))
+                self.assertIn(name, p[0])
+                plant(name, ver)
+
+    def test_runner_stops_before_any_adapter(self):
+        with tempfile.TemporaryDirectory() as d:
+            env = {"X402_TS_ENV": d, "X402_PY": os.path.join(d, "no-python")}
+            out = io.StringIO()
+            with mock.patch.dict(os.environ, env), mock.patch.object(R, "run_adapter") as ra, \
+                    contextlib.redirect_stdout(out):
+                rc = R.main([])
+            self.assertEqual(rc, 1)
+            self.assertIn("AMBIENTE DIVERSO DA QUELLO FISSATO", out.getvalue())
+            self.assertIn("@x402/evm", out.getvalue())
+            ra.assert_not_called()
 
     def test_versions_text_states_the_pins(self):
         for sdk, pins in R.PINNED.items():
