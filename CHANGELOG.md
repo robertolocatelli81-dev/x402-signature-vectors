@@ -4,6 +4,23 @@ Vectors are versioned so that an implementation can state *which* set it passes.
 stable and never reused: a vector that turns out to be wrong is corrected in place and the change is
 recorded here, so a verdict recorded against v0.2.0 stays meaningful.
 
+## Unreleased
+
+- The TypeScript SDK adapter runs `@x402/evm` and `@x402/core` 2.34.0 (tags on `6db240a`, 10 December 2026) in place
+  of 2.31.0 (Dependabot pull requests #2 and #3, applied together: `@x402/evm` 2.34.0 requires `@x402/core` ~2.34.0);
+  `viem` stays 2.57.19 and `ws` 8.23.1. Measured locally on 19 December 2026 (Node 22.23.2, Python 3.11.2): the 340
+  result lines of the four entries are the same as with 2.31.0, so the summary, the divergences and their classes do
+  not change; `audit/sdk_results.json` changes only in `sdk_versions`. The TypeScript sources cited by line in
+  `audit/SDK_RESULTS.md` were compared between `07c4caf` and `6db240a`: every cited line is unchanged. The Python SDK
+  stays `x402` 2.28.0. No vector and no verdict changes.
+- `tools/run_sdk_adapters.py` wrote the SDK versions into `audit/sdk_results.json` from a constant and never read
+  what was installed: with 2.34.0 installed, the unchanged runner confirmed the result file that says 2.31.0
+  (measured, exit 0). The rule is now in SPEC.md §5.4: the runner reads the version of every pinned package in both
+  environments and stops without a result when one is missing or different (measured: with 2.31.0 installed it now
+  exits 1 naming `@x402/evm` and `@x402/core`). `tools/test_sdk_versions.py` plants every pinned package missing,
+  at another version and in near spellings of its version (fails on the previous runner, which has no such check);
+  it runs in the stdlib suite on every system.
+
 ## 1.6.2 — 2026-12-15
 
 - CI: the stdlib suite (integrity gate, schema, spec, docs, conformance run, rebuild, runner checks, audit, fuzz,

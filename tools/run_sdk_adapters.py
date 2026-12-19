@@ -6,9 +6,10 @@
         python3 tools/run_sdk_adapters.py            # gate: exit 1 if any result differs from audit/sdk_results.json
         python3 tools/run_sdk_adapters.py --scrivi   # rewrite audit/sdk_results.json
 
-Pinned SDKs: npm @x402/evm 2.31.0 and PyPI x402 2.28.0, both released from the tags npm-@x402/evm@v2.31.0 and
-pypi-x402@v2.28.0 on commit 07c4caf of x402-foundation/x402, the parent of 2178d4b (which changes go/ only). The
-exact environments: tools/adapters/typescript/package-lock.json and tools/adapters/python/requirements.txt.
+Pinned SDKs: npm @x402/evm and @x402/core 2.34.0 (tags npm-@x402/evm@v2.34.0 and npm-@x402/core@v2.34.0, commit
+6db240a of x402-foundation/x402) and PyPI x402 2.28.0 (tag pypi-x402@v2.28.0, commit 07c4caf). The exact
+environments: tools/adapters/typescript/package-lock.json and tools/adapters/python/requirements.txt. The runner
+reads the versions installed in both and stops if one differs from PINNED (SPEC.md §5.4).
 
 Every divergence must carry a classification in tools/sdk_divergences.py (SPEC.md §5.4), and every classification
 must match a divergence that occurred: the list is closed in both directions.
@@ -28,8 +29,49 @@ SDKS = ("typescript", "python")
 ENTRIES = ("typed-data", "facilitator-exact")
 OUT = os.path.join(BASE, "audit", "sdk_results.json")
 SCHEMA = json.load(open(os.path.join(BASE, "schema", "adapter-result.schema.json"), encoding="utf-8"))
-VERSIONS = {"typescript": "@x402/evm 2.31.0 (npm, tag npm-@x402/evm@v2.31.0 = 07c4caf), viem 2.57.19",
+VERSIONS = {"typescript": "@x402/evm 2.34.0 (npm, tag npm-@x402/evm@v2.34.0 = 6db240a), @x402/core 2.34.0, "
+                          "viem 2.57.19",
             "python": "x402 2.28.0 (PyPI, tag pypi-x402@v2.28.0 = 07c4caf), eth-account 0.14.0, eth-keys 0.8.0"}
+# What VERSIONS states, as the runner checks it in the installed environments (SPEC.md §5.4).
+PINNED = {"typescript": {"@x402/evm": "2.34.0", "@x402/core": "2.34.0", "viem": "2.57.19"},
+          "python": {"x402": "2.28.0", "eth-account": "0.14.0", "eth-keys": "0.8.0"}}
+_PY_PROBE = ("import importlib.metadata as m, json, sys\n"
+             "def v(n):\n"
+             "    try:\n"
+             "        return m.version(n)\n"
+             "    except Exception:\n"
+             "        return None\n"
+             "print(json.dumps({n: v(n) for n in sys.argv[1:]}))")
+
+
+def installed_versions(ts_env, py):
+    """The versions of the PINNED packages found in the two environments; None for a package not found."""
+    found = {"typescript": {}, "python": {}}
+    for name in PINNED["typescript"]:
+        try:
+            with open(os.path.join(ts_env, "node_modules", *name.split("/"), "package.json"), encoding="utf-8") as fh:
+                ver = json.load(fh).get("version")
+            found["typescript"][name] = ver if isinstance(ver, str) else None
+        except (OSError, ValueError, AttributeError):
+            found["typescript"][name] = None
+    names = list(PINNED["python"])
+    try:
+        p = subprocess.run([py, "-I", "-c", _PY_PROBE, *names], capture_output=True, text=True, timeout=120,
+                           env=adapter_env(PYTHONIOENCODING="utf-8"), encoding="utf-8")
+        got = json.loads(p.stdout) if p.returncode == 0 else {}
+    except (OSError, ValueError, subprocess.SubprocessError):
+        got = {}
+    for name in names:
+        ver = got.get(name) if isinstance(got, dict) else None
+        found["python"][name] = ver if isinstance(ver, str) else None
+    return found
+
+
+def version_problems(found):
+    """One line per pinned package that is missing or not at the pinned version (exact string comparison)."""
+    return [f"{sdk}: {name} installed {found.get(sdk, {}).get(name)!r}, pinned {want!r}"
+            for sdk, pins in PINNED.items() for name, want in pins.items()
+            if found.get(sdk, {}).get(name) != want]
 
 
 def line_errors(obj):
@@ -81,6 +123,12 @@ def main(argv):
     if not ts_env or not py:
         print("X402_TS_ENV e X402_PY non impostati: nessun risultato (exit 2)")
         return 2
+    wrong = version_problems(installed_versions(ts_env, py))
+    if wrong:
+        print("AMBIENTE DIVERSO DA QUELLO FISSATO: nessun risultato")
+        for w in wrong:
+            print("  " + w)
+        return 1
     from sdk_divergences import CLASSIFICATION                  # noqa: E402
     vdir = os.path.join(BASE, "vectors")
     paths = [os.path.join(vdir, f) for f in sorted(os.listdir(vdir)) if f.endswith(".json")]

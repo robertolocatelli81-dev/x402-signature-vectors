@@ -45,8 +45,8 @@ broken. Every case, with document, line and pinned commit: [`audit/SPEC_EXAMPLES
 
 ## The official SDKs on the vectors
 
-The vectors run through `@x402/evm` 2.31.0 (npm) and `x402` 2.28.0 (PyPI), both released from `07c4caf`, the parent
-of `2178d4b`, on two entry points each: the SDK's typed-data signature check and the exact facilitator's `verify()`
+The vectors run through `@x402/evm` 2.34.0 (npm, released from `6db240a`, 10 December 2026) and `x402` 2.28.0
+(PyPI, released from `07c4caf`, the parent of `2178d4b`), on two entry points each: the SDK's typed-data signature check and the exact facilitator's `verify()`
 on EIP-3009 payloads, off chain (no RPC; the token contract's own on-chain check is not part of the measure).
 
 | SDK / entry | match | divergence | not applicable | not reached |

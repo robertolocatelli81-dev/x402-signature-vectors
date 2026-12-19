@@ -1,11 +1,11 @@
 {
   "name": "x402-signature-vectors-ts-adapter",
   "private": true,
-  "description": "Environment of the TypeScript SDK adapter: @x402/evm pinned to the release tagged on x402-foundation/x402@07c4caf.",
+  "description": "Environment of the TypeScript SDK adapter: @x402/evm and @x402/core pinned to the releases tagged on x402-foundation/x402@6db240a.",
   "license": "Apache-2.0",
   "dependencies": {
-    "@x402/core": "2.31.0",
-    "@x402/evm": "2.31.0"
+    "@x402/core": "2.34.0",
+    "@x402/evm": "2.34.0"
   },
   "overrides": {
     "ws": "8.23.1"

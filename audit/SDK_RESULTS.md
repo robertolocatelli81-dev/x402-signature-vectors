@@ -1,14 +1,24 @@
 # The vectors through two official x402 SDKs
 
 **Measured:** 13 November 2026; vector 085 added and every line re-measured on 21 November 2026 (same pinned SDKs,
-Node 22.23.2, Python 3.11.2: the 336 lines of vectors 001–084 unchanged). **Upstream:** `x402-foundation/x402` at `2178d4b` (13 November 2026, 08:22 UTC).
-**SDKs:** npm `@x402/evm` 2.31.0 with `@x402/core` 2.31.0 and `viem` 2.57.19 (lockfile
+Node 22.23.2, Python 3.11.2: the 336 lines of vectors 001–084 unchanged); the TypeScript lines re-measured on 19
+December 2026 with `@x402/evm` and `@x402/core` 2.34.0 (Node 22.23.2): all 340 lines of the four entries are the same
+as with 2.31.0, only `sdk_versions` changed. **Upstream:** `x402-foundation/x402` at `2178d4b` (13 November 2026,
+08:22 UTC) for the Python SDK and the line references below; `6db240a` (10 December 2026) for the TypeScript SDK.
+**SDKs:** npm `@x402/evm` 2.34.0 with `@x402/core` 2.34.0 and `viem` 2.57.19 (lockfile
 [`tools/adapters/typescript/package-lock.json`](../tools/adapters/typescript/package-lock.json), installed with
-`npm ci`); PyPI `x402` 2.28.0 with `eth-account` 0.14.0 and `eth-keys` 0.8.0
-([`tools/adapters/python/requirements.txt`](../tools/adapters/python/requirements.txt)). Both releases carry the tags
-`npm-@x402/evm@v2.31.0` and `pypi-x402@v2.28.0`, on commit `07c4caf`, the parent of `2178d4b`; `07c4caf..2178d4b`
-changes `go/` only. The 257 `.py` files of the installed `x402` wheel are byte-identical to `python/x402` at
-`2178d4b`; the npm package was installed as published, not rebuilt from source.
+`npm ci`), tags `npm-@x402/evm@v2.34.0` and `npm-@x402/core@v2.34.0` on commit `6db240a`; PyPI `x402` 2.28.0 with
+`eth-account` 0.14.0 and `eth-keys` 0.8.0
+([`tools/adapters/python/requirements.txt`](../tools/adapters/python/requirements.txt)), tag `pypi-x402@v2.28.0` on
+commit `07c4caf`, the parent of `2178d4b`; `07c4caf..2178d4b` changes `go/` only. The 257 `.py` files of the
+installed `x402` wheel are byte-identical to `python/x402` at `2178d4b`; the npm packages were installed as
+published, not rebuilt from source. The TypeScript files cited below by line (`exact/facilitator/eip3009-utils.ts`,
+`eip3009.ts`, `errors.ts`, `types.ts`, `shared/verifySignature.ts` of `typescript/packages/mechanisms/evm/src`) were
+compared between `07c4caf` and `6db240a` on 19 December 2026: `eip3009-utils.ts` and `verifySignature.ts` are
+identical; in the other three every cited line is unchanged and at the same number (the changes are a new
+`invalid_exact_evm_required_amount` check of `requirements.amount` and the rename of `invalid_exact_evm_recipient_mismatch`
+to `invalid_exact_evm_payload_recipient_mismatch`, neither returned on any vector). The runner reads the installed
+versions and stops if one is not the pinned one (SPEC.md §5.4).
 **Not run:** the Go SDK (no Go toolchain on the measuring machine) and the Java SDK.
 
 Raw results, one line per vector and entry point: [`sdk_results.json`](sdk_results.json). Format and rules of the

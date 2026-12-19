@@ -1,6 +1,6 @@
 {
  "sdk_versions": {
-  "typescript": "@x402/evm 2.31.0 (npm, tag npm-@x402/evm@v2.31.0 = 07c4caf), viem 2.57.19",
+  "typescript": "@x402/evm 2.34.0 (npm, tag npm-@x402/evm@v2.34.0 = 6db240a), @x402/core 2.34.0, viem 2.57.19",
   "python": "x402 2.28.0 (PyPI, tag pypi-x402@v2.28.0 = 07c4caf), eth-account 0.14.0, eth-keys 0.8.0"
  },
  "summary": {

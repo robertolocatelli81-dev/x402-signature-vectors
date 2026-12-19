@@ -30,7 +30,7 @@ if (!["typed-data", "facilitator-exact"].includes(entry) || files.length === 0) 
   process.exit(2);
 }
 
-// The SDK's facilitator error codes, as published in src/exact/facilitator/errors.ts of @x402/evm 2.31.0.
+// The SDK's facilitator error codes, as published in src/exact/facilitator/errors.ts of @x402/evm 2.34.0 (unchanged from 2.31.0 for these four).
 // SIGNATURE-LAYER codes map to a suite class only where the mapping is one-to-one.
 const SIG_REASON_TO_CLASS = {
   invalid_exact_evm_non_canonical_signature: "signature_high_s",
