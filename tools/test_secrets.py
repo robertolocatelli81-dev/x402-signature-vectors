@@ -360,8 +360,11 @@ class Census(unittest.TestCase):
         """fails on 1.6.0: tools/run_sdk_adapters.py passed it on to the SDK adapters."""
         # children that run this repository's own code; the SDK adapters get adapter_env()
         who = {n for n, t in self.code.items() if re.search(r"os\.environ\.items\(\)|\*\*os\.environ|dict\(os\.environ", t)}
+        # test_sdk_versions.py: mock.patch.dict(os.environ) for main() in-process; its children get adapter_env()
+        # or are a planted venv's interpreter running the standard library
         self.assertEqual(who, {"tools/fuzz_runner.py", "tools/positive_control.py", "tools/test_runner_compares.py",
-                               "tools/test_check_manifest.py", "tools/test_runner_schema.py"})   # + PYTHONIOENCODING
+                               "tools/test_check_manifest.py", "tools/test_runner_schema.py",   # + PYTHONIOENCODING
+                               "tools/test_sdk_versions.py"})
         self.assertNotRegex(self.code["tools/run_sdk_adapters.py"].split("def run_adapter")[1].split("\ndef ")[0],
                             r"os\.environ")
 

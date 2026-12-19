@@ -61,7 +61,7 @@
     "tools/test_runner_schema.py": "0e92cfab6552aeb9ec1b1ebc739f0f07287ae1e4656fedb876e50d4d965a00e2",
     "tools/test_sdk_adapters.py": "dc44c25ab55c704b5aa374d74ba89dd2bc6fbd9eff82fd35df192851a53ebee5",
     "tools/test_sdk_versions.py": "84659bc13bd01695d20a746af252744c3c58498380d744b1c84208333d65cfbb",
-    "tools/test_secrets.py": "787016c4827fbc631c4d04f0925feec3bf82db5d1df403e4aa306dd8d8d10e6e",
+    "tools/test_secrets.py": "d17dae6516dc9d0356a6f8f66c3b763a29e6a2ca9f47bd22d061981e5a56a85d",
     "vectors/001-eip3009-spec-example.json": "16f3581af0fe84d0081d460308a91f50bb5ed7a6ce4e5cba06148766c2cb1457",
     "vectors/002-eip2612-spec-example.json": "ef2ab43beb74b0231d538d2592e925b4264ca2e5094289b21924b485e182088c",
     "vectors/003-eip3009-generated-valid.json": "0682461c525565aa4f4decb34ed305e55cbf229e3d9703f1e8721fff2a7d671e",
