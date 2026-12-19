@@ -20,6 +20,39 @@ recorded here, so a verdict recorded against v0.2.0 stays meaningful.
   exits 1 naming `@x402/evm` and `@x402/core`). `tools/test_sdk_versions.py` plants every pinned package missing,
   at another version and in near spellings of its version (fails on the previous runner, which has no such check);
   it runs in the stdlib suite on every system.
+- `SOURCES.json` pins `specs/` of x402-foundation/x402 at `26119fd` in place of `737fae0`. The scheduled
+  `sources-drift` run 50067337659 (17 December 2026) reported it moved. Read locally on 19 December 2026: `main` at
+  `6025422`, 61 commits after `737fae0`, of which the last to touch `specs/` is `26119fd`; 12 files under `specs/`
+  changed; its `LICENSE` there is Apache-2.0, and nothing of these documents is copied into this repository. What
+  changes for this suite:
+  - `schemes/exact/scheme_exact_evm.md`: a fourth asset transfer method, `transaction-proof` (the client broadcasts
+    the transfer and signs a binding object with EIP-191 `personal_sign`, or ERC-1271). In the `eip3009`, `permit2`
+    and `erc7710` sections only the Markdown changes (list markers, bold): compared with markers and spacing removed,
+    the only text differences are in the summary, which now names method 4. The EIP-3009 and Permit2 examples are
+    byte for byte the same, one line lower. No vector changes: 85 of 85 conform.
+  - The `transaction-proof` test vector of that document, recomputed with `lib/`: the `requestHash` of the example
+    request and of the other URL, the EIP-191 message hash, and `ecrecover` giving the declared `payer` all match;
+    with the other URL's `requestHash` the signature recovers a different address. It is not added as a vector:
+    `personal_sign` is outside the EIP-712 scope of this suite.
+  - `schemes/upto/scheme_upto_casper.md` (new) publishes an EIP-712 golden vector with a Casper domain
+    (`chain_name`, `contract_package_hash`) and 33-byte addresses hashed as `keccak256(tag ‖ hash)`. Recomputed with
+    `lib/`, with tag 0x00 for an account and 0x01 for a contract: the four type hashes, the witness hash, the struct
+    hash and the digest match; changing the nonce changes the digest. The secp256k1 signature recovers the published
+    public key over SHA-256 of the digest, as the document states, and not over the digest itself. Not added as a
+    vector: its domain and address encoding are not those of an EVM chain.
+  - `extensions/extension-offer-and-receipt.md`: the JWS header MUST carry `alg` and `kid` and MAY carry `jwk`, which
+    must have the same RFC 7638 thumbprint as the key `kid` resolves to. This suite has no JWS vector and none of its
+    tools reads a JWS header: nothing to change.
+  - `x402-specification-v2.md` (a client MUST NOT build a payment for an `assetTransferMethod` it does not implement;
+    the error code `invalid_exact_evm_facilitator_insufficient_balance`), `schemes/exact/scheme_exact.md` (the
+    per-network validation list removed, the request-binding text, a version history), `transports-v2/mcp.md` (the
+    `accepts` of the settlement-failure example written out), `scheme_exact_atto.md` (`asset` "ATTO"), the clearing
+    and `upto` documents, and the new `scheme_exact_nearintents.md` and `scheme_exact_transaction_proof.md`: no rule
+    or example any vector or audit case depends on.
+  - The audit of the specification examples stays at `2178d4b`. At `26119fd` the reused signature is still there 15
+    times in 13 documents; besides the `scheme_upto_evm.md` case already moved (line 120 to 387), the two cases of
+    `scheme_exact_evm.md` are one line lower (56 to 57, 149 to 150), so `tools/audit_spec_examples.py --specs`
+    confirms the provenance on a checkout of `2178d4b`, not of `26119fd`.
 
 ## 1.6.2 — 2026-12-15
 
