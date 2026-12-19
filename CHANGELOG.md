@@ -15,9 +15,10 @@ recorded here, so a verdict recorded against v0.2.0 stays meaningful.
   stays `x402` 2.28.0. No vector and no verdict changes.
 - `tools/run_sdk_adapters.py` wrote the SDK versions into `audit/sdk_results.json` from a constant and never read
   what was installed: with 2.34.0 installed, the unchanged runner confirmed the result file that says 2.31.0
-  (measured, exit 0). The rule is now in SPEC.md §5.4: the runner reads the version of every pinned package in both
-  environments and stops without a result when one is missing or different (measured: with 2.31.0 installed it now
-  exits 1 naming `@x402/evm` and `@x402/core`). `tools/test_sdk_versions.py` plants every pinned package missing,
+  (measured, exit 0). The rule is now in SPEC.md §5.4: the runner reads the installed version of the six packages
+  that `sdk_versions` names (three in each environment) and stops without a result when one is missing or different
+  (measured: with 2.31.0 installed it now exits 1 naming `@x402/evm` and `@x402/core`); the other packages of the
+  lockfile and of `requirements.txt` are not read. `tools/test_sdk_versions.py` plants each of the six missing,
   at another version and in near spellings of its version (fails on the previous runner, which has no such check);
   it runs in the stdlib suite on every system.
 - `SOURCES.json` pins `specs/` of x402-foundation/x402 at `26119fd` in place of `737fae0`. The scheduled
@@ -28,8 +29,9 @@ recorded here, so a verdict recorded against v0.2.0 stays meaningful.
   - `schemes/exact/scheme_exact_evm.md`: a fourth asset transfer method, `transaction-proof` (the client broadcasts
     the transfer and signs a binding object with EIP-191 `personal_sign`, or ERC-1271). In the `eip3009`, `permit2`
     and `erc7710` sections only the Markdown changes (list markers, bold): compared with markers and spacing removed,
-    the only text differences are in the summary, which now names method 4. The EIP-3009 and Permit2 examples are
-    byte for byte the same, one line lower. No vector changes: 85 of 85 conform.
+    the only text differences are in the summary, which now names method 4, and a version history added at the end
+    of the document. The EIP-3009 and Permit2 examples are byte for byte the same, one line lower. No vector
+    changes: 85 of 85 conform.
   - The `transaction-proof` test vector of that document, recomputed with `lib/`: the `requestHash` of the example
     request and of the other URL, the EIP-191 message hash, and `ecrecover` giving the declared `payer` all match;
     with the other URL's `requestHash` the signature recovers a different address. It is not added as a vector:
@@ -40,8 +42,9 @@ recorded here, so a verdict recorded against v0.2.0 stays meaningful.
     hash and the digest match; changing the nonce changes the digest. The secp256k1 signature recovers the published
     public key over SHA-256 of the digest, as the document states, and not over the digest itself. Not added as a
     vector: its domain and address encoding are not those of an EVM chain.
-  - `extensions/extension-offer-and-receipt.md`: the JWS header MUST carry `alg` and `kid` and MAY carry `jwk`, which
-    must have the same RFC 7638 thumbprint as the key `kid` resolves to. This suite has no JWS vector and none of its
+  - `extensions/extension-offer-and-receipt.md`: the JWS header MUST carry `alg` and `kid` and MAY carry `jwk`; a
+    verifier MAY use it instead of resolving `kid`, and when it also resolves `kid` the two keys MUST have the same
+    RFC 7638 thumbprint. This suite has no JWS vector and none of its
     tools reads a JWS header: nothing to change.
   - `x402-specification-v2.md` (a client MUST NOT build a payment for an `assetTransferMethod` it does not implement;
     the error code `invalid_exact_evm_facilitator_insufficient_balance`), `schemes/exact/scheme_exact.md` (the

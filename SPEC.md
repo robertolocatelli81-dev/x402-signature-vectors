@@ -277,10 +277,12 @@ is classified in the results as exactly one of:
   {27, 28}, the domain members rule, the reachable structs rule of §1 `/eip712/types`), or the input cannot reach the entry point through x402. Reported, not called a
   defect.
 
-Results name the SDK versions they were measured with. Before calling an adapter the runner reads the versions
-installed in each environment (`package.json` of every pinned npm package, the distribution metadata of every pinned
-Python package) and stops without a result when one is missing or differs from the pinned one: a result recorded
-for one version is never confirmed by running another.
+Results name the SDK versions they were measured with. Before calling an adapter the runner reads the installed
+version of each package those names list (`@x402/evm`, `@x402/core` and `viem` from their `package.json`; `x402`,
+`eth-account` and `eth-keys` from their distribution metadata) and stops without a result when one is missing or
+differs from the pinned one: a result recorded for one version of these packages is never confirmed by running
+another. The other packages of the two environments are fixed by `package-lock.json` and `requirements.txt`, which
+the runner does not read.
 
 ## 6. Real-payment vectors (`onchain`)
 A vector of origin `onchain` comes from a transaction that settled an x402 payment on a public chain. Its `/notes`

@@ -82,7 +82,9 @@ class Versions(unittest.TestCase):
     def test_python_reader_on_a_planted_venv(self):
         # A real interpreter (a venv of this Python, no pip) with the distribution metadata of the pins planted in it.
         with tempfile.TemporaryDirectory() as d:
-            venv.EnvBuilder(with_pip=False).create(d)
+            # symlinks as `python -m venv` does: a copied interpreter of a standalone build (uv, python-build-standalone)
+            # does not find its standard library and exits 1 (measured 3.9, 3.10, 3.12, 3.13, 3.14); Windows copies.
+            venv.EnvBuilder(with_pip=False, symlinks=os.name != "nt").create(d)
             py = os.path.join(d, "Scripts", "python.exe") if os.name == "nt" else os.path.join(d, "bin", "python")
             site = subprocess.run([py, "-I", "-c", "import sysconfig; print(sysconfig.get_paths()['purelib'])"],
                                   capture_output=True, text=True, check=True).stdout.strip()

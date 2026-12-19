@@ -18,7 +18,8 @@ compared between `07c4caf` and `6db240a` on 19 December 2026: `eip3009-utils.ts`
 identical; in the other three every cited line is unchanged and at the same number (the changes are a new
 `invalid_exact_evm_required_amount` check of `requirements.amount` and the rename of `invalid_exact_evm_recipient_mismatch`
 to `invalid_exact_evm_payload_recipient_mismatch`, neither returned on any vector). The runner reads the installed
-versions and stops if one is not the pinned one (SPEC.md §5.4).
+versions of the six packages named above (`@x402/evm`, `@x402/core`, `viem`, `x402`, `eth-account`, `eth-keys`) and
+stops if one is not the pinned one (SPEC.md §5.4).
 **Not run:** the Go SDK (no Go toolchain on the measuring machine) and the Java SDK.
 
 Raw results, one line per vector and entry point: [`sdk_results.json`](sdk_results.json). Format and rules of the
