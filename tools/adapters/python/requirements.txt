@@ -27,7 +27,7 @@ propcache==0.5.4
 py-ecc==8.0.0
 pycryptodome==3.24.1
 pydantic==2.14.3
-pydantic_core==2.50.4
+pydantic_core==2.50.5
 pyunormalize==18.0.0
 regex==2026.11.9
 requests==2.34.2
