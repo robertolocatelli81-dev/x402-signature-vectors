@@ -16,6 +16,11 @@ import sys
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(BASE, "lib"))
+# 1.7.0: le vie native facoltative (coincurve per secp256k1, KECCAK-256 di OpenSSL) restano fuori: qui si confronta
+# il Python puro di lib/ con le librerie di riferimento, che altrimenti confronterebbero se stesse.
+# tools/test_fast_paths.py confronta le vie native con il Python puro.
+os.environ["X402_SECP256K1_BACKEND"] = "python"
+os.environ["X402_KECCAK_BACKEND"] = "python"
 
 try:
     from eth_account.messages import encode_typed_data

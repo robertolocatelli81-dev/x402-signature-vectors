@@ -45,8 +45,8 @@ broken. Every case, with document, line and pinned commit: [`audit/SPEC_EXAMPLES
 
 ## The official SDKs on the vectors
 
-The vectors run through `@x402/evm` 2.34.0 (npm, released from `6db240a`, 10 December 2026) and `x402` 2.28.0
-(PyPI, released from `07c4caf`, the parent of `2178d4b`), on two entry points each: the SDK's typed-data signature check and the exact facilitator's `verify()`
+The vectors run through `@x402/evm` 2.34.0 (npm, released from `6db240a`, 10 December 2026) and `x402` 2.31.0
+(PyPI, released from `6db240a`), on two entry points each: the SDK's typed-data signature check and the exact facilitator's `verify()`
 on EIP-3009 payloads, off chain (no RPC; the token contract's own on-chain check is not part of the measure).
 
 | SDK / entry | match | divergence | not applicable | not reached |
@@ -142,6 +142,7 @@ The other gates (`tools/check_manifest.py`, `check_schema.py`, `check_docs.py`, 
 |---|---|
 | **EIP-712 encoding vs `eth-account` 0.14.0** (`tools/crossvalidate_eip712.py`) | 57 vectors compared (the 28 whose message is not encodable by construction are skipped), **0 divergences**: arrays, nesting, NUL byte, partial domains, signed integers, dynamic bytes, undeclared fields and canonical decimal strings included |
 | **Primitives vs `coincurve`/libsecp256k1 and `eth-hash`** (`tools/crossvalidate.py`) | 2000 Keccak inputs, 500 signatures produced *by* libsecp256k1, 600 degenerate inputs checked for matching **rejections**, all 85 vectors re-verified with `coincurve`: 0 divergences |
+| **Fast paths of 1.7.0 vs the v1.6.2 code** (`tools/test_fast_paths.py`; `tools/oracle_v162/` is that code, byte for byte) | outcome by outcome (value, or exception class and message): Keccak on every length 0 to 1,100 and 7 non-byte inputs; 20,000 signature recoveries (random, real low-s and high-s, edge values of `r`, `s`, recovery id and digest, `x` ≥ p, points off the curve, point at infinity, `R` = ±G with the joint sum doubling or cancelling); `_mul`, `_add`, `_inv`, `sign` also on points off the curve; `verify.py` on the 85 vectors with either library: **0 differences** (18 December 2026). With `coincurve` installed: 20,000 recoveries native vs pure, **0 differences** |
 | **Reproducibility** | the five `tools/genera_vettori*.py` regenerate all 85 vectors **byte-identical** to the committed ones |
 | **The gates can fail** (`tools/positive_control.py`) | 18 sabotages of `lib/`, `verify.py` and the runner (Keccak padding, low-s removed or off by one, domain without `version`, unsorted `encodeType`, raw `v`, `r` = 0, lax JSON reader, array length, NUL, point at infinity, signer case, class / address / schema / intermediate-value comparison off, NaN read as a number, a struct named `string`): **18 caught**, each changing behaviour on a batch that is not the vectors ([`audit/POSITIVE_CONTROL.md`](audit/POSITIVE_CONTROL.md)) |
 | **Hostile input** (`tools/fuzz_runner.py`) | 600 malformed vectors → 600 rejected, 0 unhandled exceptions; 10 non-object payloads → 10 `input_not_object`; strict value forms, 20 admitted + 44 not admitted → 0 wrong; `NaN`/`Infinity` and struct names spelled like atomic types (unreachable, and reachable from `primaryType` with a signature over the struct reading), 26 cases → 0 wrong; 240 random type graphs signed with the test key, 120 of them with structs that `primaryType` does not reach, as text, as object, through `lib/eip712.signing_digest` and through `verify.strati`, plus 7 invalid `primaryType` values, 37 hostile shapes of `types`, `primaryType` and the domain given to `lib/eip712.valida_struttura` and `signing_digest` (each call must raise the library's own exception; a `primaryType` that is not a string is refused by that reason) and chains of 980 and 3,000 reachable structs, 1052 cases → 0 wrong; integers of 1 to 100,000 digits in 11 positions, with `PYTHONINTMAXSTRDIGITS` unset, `0` and `640`, 99 cases × 3 → the same answer in all three, plus 18 exact readings of integers of 1 to 4,300 digits, 11 texts at the limit (fraction and exponent digits counted) and 21 cases of numbers `float()` reads as infinite or finite, 0 wrong |
@@ -210,7 +211,7 @@ test private key  0x4646…4646   (published on purpose: a conformance vector mu
 test address      0x9d8a62f656a8d1615c1294fd71e9cfb3e4855a4f
 ```
 
-Current set: **85 vectors — 34 `accept`, 51 `reject`** (v1.6.2), the same vectors as v1.6.0, against
+Current set: **85 vectors — 34 `accept`, 51 `reject`** (v1.7.0), the same vectors as v1.6.0, against
 [`schema/vector.schema.json`](schema/vector.schema.json).
 
 Beyond message-binding mutations (amount off by one, substituted recipient, one-second validity
@@ -265,6 +266,19 @@ inside the suite are not read: they hold the tools' environments, not the suite)
   the vectors checkable without dependencies. It is not an audited cryptographic library and must not be
   used in production. Its agreement with `eth-hash`, libsecp256k1 and `eth-account` is measured on the
   inputs listed above, not proven in general.
+- **Speed (1.7.0)**: the signature recovery works in Jacobian coordinates, with one modular inverse at the end
+  (`pow(a, -1, m)`), wNAF digits, both scalars in one loop of doublings (Shamir/Straus) and the GLV endomorphism of
+  secp256k1; Keccak-f is unrolled. Measured on 18 December 2026, one Linux x86-64 machine, recover plus address,
+  median of 7 rounds of 300 signatures: v1.6.2 155.5 ms; 1.7.0 pure Python 1.37 ms (CPython 3.11) and 1.28 ms
+  (3.14, OpenSSL Keccak); `verify.py` on the 85 vectors 8.06 s → 0.48 s (3.11) and 8.75 s → 0.19 s (3.14). On the
+  same signatures `eth-keys` 0.8.0 takes 6.33 ms with its pure-Python backend and 0.146 ms with `coincurve`, `viem`
+  2.58.14 on Node 22 2.27 ms; all recover the same 300 addresses. Other machines will give other numbers.
+- **Optional native backends**: when `coincurve` is installed, a recovery that has passed every check of
+  `lib/secp256k1.py` uses libsecp256k1 for the point arithmetic (0.116 ms with the pycryptodome Keccak); every
+  refusal stays with the pure Python and its message. Keccak-256 uses OpenSSL ≥ 3.2 through `hashlib`, or
+  pycryptodome, when present and when it reproduces the published digests. `X402_SECP256K1_BACKEND=python` and
+  `X402_KECCAK_BACKEND=python` turn them off; `secp256k1.BACKEND` and `eip712.KECCAK_BACKEND` name the one in use.
+  Nothing has to be installed: without them the suite runs on the standard library as before.
 - **Spec-derived vectors** (001, 002) and the audit reflect the x402 documents at `2178d4b` (13 November 2026); the
   upstream examples can change after that commit.
 - **SDK results** are off-chain verdicts of the pinned releases on these vectors, not a security assessment of the

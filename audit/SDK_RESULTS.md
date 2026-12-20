@@ -3,16 +3,22 @@
 **Measured:** 13 November 2026; vector 085 added and every line re-measured on 21 November 2026 (same pinned SDKs,
 Node 22.23.2, Python 3.11.2: the 336 lines of vectors 001–084 unchanged); the TypeScript lines re-measured on 19
 December 2026 with `@x402/evm` and `@x402/core` 2.34.0 (Node 22.23.2): all 340 lines of the four entries are the same
-as with 2.31.0, only `sdk_versions` changed. **Upstream:** `x402-foundation/x402` at `2178d4b` (13 November 2026,
-08:22 UTC) for the Python SDK and the line references below; `6db240a` (10 December 2026) for the TypeScript SDK.
+as with 2.31.0, only `sdk_versions` changed; the Python lines re-measured on 20 December 2026 with `x402` 2.31.0
+(Python 3.11.2): all 340 lines have the verdicts, classes and reasons of 2.28.0; besides `sdk_versions`, only the
+rule text of the five lines that cite a moved Python line changed. **Upstream:**
+`x402-foundation/x402` at `6db240a` (10 December 2026) for both SDKs and the line references below.
 **SDKs:** npm `@x402/evm` 2.34.0 with `@x402/core` 2.34.0 and `viem` 2.57.19 (lockfile
 [`tools/adapters/typescript/package-lock.json`](../tools/adapters/typescript/package-lock.json), installed with
-`npm ci`), tags `npm-@x402/evm@v2.34.0` and `npm-@x402/core@v2.34.0` on commit `6db240a`; PyPI `x402` 2.28.0 with
+`npm ci`), tags `npm-@x402/evm@v2.34.0` and `npm-@x402/core@v2.34.0` on commit `6db240a`; PyPI `x402` 2.31.0 with
 `eth-account` 0.14.0 and `eth-keys` 0.8.0
-([`tools/adapters/python/requirements.txt`](../tools/adapters/python/requirements.txt)), tag `pypi-x402@v2.28.0` on
-commit `07c4caf`, the parent of `2178d4b`; `07c4caf..2178d4b` changes `go/` only. The 257 `.py` files of the
-installed `x402` wheel are byte-identical to `python/x402` at `2178d4b`; the npm packages were installed as
-published, not rebuilt from source. The TypeScript files cited below by line (`exact/facilitator/eip3009-utils.ts`,
+([`tools/adapters/python/requirements.txt`](../tools/adapters/python/requirements.txt), the `pip freeze` of a venv
+with `x402[evm]==2.31.0` on 20 December 2026), tag `pypi-x402@v2.31.0` on commit `6db240a`. The 269 `.py` files of
+the installed `x402` wheel are byte-identical to `python/x402` at `6db240a`; the npm packages were installed as
+published, not rebuilt from source. The Python files cited below by line were compared between the 2.28.0 and 2.31.0
+wheels on 20 December 2026: the cited lines are unchanged; three moved (`exact/facilitator.py` 232 to 234,
+`verify.py` 49-50 to 50-51 and 221-224 to 222-225), and the references below give the 2.31.0 numbers;
+`mechanisms/evm/constants.py` gains `invalid_exact_evm_required_amount` (used by `exact/facilitator.py` and
+`exact/permit2_utils.py`), returned on no vector. The TypeScript files cited below by line (`exact/facilitator/eip3009-utils.ts`,
 `eip3009.ts`, `errors.ts`, `types.ts`, `shared/verifySignature.ts` of `typescript/packages/mechanisms/evm/src`) were
 compared between `07c4caf` and `6db240a` on 19 December 2026: `eip3009-utils.ts` and `verifySignature.ts` are
 identical; in the other three every cited line is unchanged and at the same number (the changes are a new
@@ -81,13 +87,13 @@ facilitator only (see finding 2).
 
 | vectors | SDK / entry | what happened | class and reason |
 |---|---|---|---|
-| 028 | all four | `v` = 0 (raw recovery id) accepted | (c) this suite requires `v` in {27, 28}. Both SDKs accept 0/1 on purpose and normalise before the chain: Python `exact/eip3009_utils.py:463-464`, `verify.py:49-50`; TypeScript `exact/facilitator/eip3009-utils.ts:130,333`. The x402 text says only "the 65-byte signature" (`scheme_exact_evm.md:29`). |
+| 028 | all four | `v` = 0 (raw recovery id) accepted | (c) this suite requires `v` in {27, 28}. Both SDKs accept 0/1 on purpose and normalise before the chain: Python `exact/eip3009_utils.py:463-464`, `verify.py:50-51`; TypeScript `exact/facilitator/eip3009-utils.ts:130,333`. The x402 text says only "the 65-byte signature" (`scheme_exact_evm.md:29`). |
 | 063 | all four | `value` "010000" accepted as 10000 | (c) this suite admits one decimal spelling per integer; reachable through x402 (`types.ts:87` `/^[0-9]{1,78}$/`, `types.py:9` `[0-9]{1,78}`); the x402 text states no canonical decimal form. |
 | 060, 062, 064 | TypeScript typed-data | whitespace, `+`, `true` as a `uint256` accepted | (c) suite value forms; the TypeScript facilitator rejects all three with `invalid_exact_evm_payload` (measured). |
 | 059–062 | Python typed-data | non-ASCII digits, whitespace, `_`, `+` accepted | (c) suite value forms; the Python facilitator rejects all four with `invalid_exact_evm_payload` (measured). |
 | 074 | both typed-data | 3 elements for `uint256[2]` accepted | (c) EIP-712 types `T[k]` as k elements; no x402 exact message has an array member. |
 | 078 | TypeScript typed-data | domain member `chainID` ignored | (c) suite domain rule; the facilitator builds the domain from `PaymentRequirements`. |
-| 080 | Python typed-data | `types.EIP712Domain` with `string chainId` used as given | (c) EIP-712 defines `uint256 chainId`; `verify.py:221-224` lets the caller's `EIP712Domain` replace the derived one; every caller in the SDK passes SDK constants. |
+| 080 | Python typed-data | `types.EIP712Domain` with `string chainId` used as given | (c) EIP-712 defines `uint256 chainId`; `verify.py:222-225` lets the caller's `EIP712Domain` replace the derived one; every caller in the SDK passes SDK constants. |
 | 085 | TypeScript typed-data | a struct of `types` that `primaryType` does not reach accepted | (c) suite rule (SPEC §1 `/eip712/types`, 1.3); EIP-712 does not state it. viem checks the field types of every struct (`utils/typedData.ts:124-126`) and encodes only those reachable from `primaryType` (`utils/signature/hashTypedData.ts:187`); an exact payload carries no types (the facilitator hashes its constant `authorizationTypes`). The Python typed-data entry (eth-account) rejects it. |
 
 The same table is the closed list `tools/sdk_divergences.py`: the runner fails on a divergence without an entry and
@@ -110,7 +116,7 @@ on an entry without a divergence.
 2. **The two facilitators disagree on an empty EIP-712 domain name or version.** With `extra.name` = "" (033) or
    `extra.version` = "" (034), the TypeScript facilitator answers `invalid_exact_evm_missing_eip712_domain`
    (`eip3009.ts:102`, `!requirements.extra?.name || !requirements.extra?.version`) and the Python facilitator
-   verifies the signature and accepts (`exact/facilitator.py:232`, `"name" not in extra`). `scheme_exact_evm.md:72-73`
+   verifies the signature and accepts (`exact/facilitator.py:234`, `"name" not in extra`). `scheme_exact_evm.md:72-73`
    calls both fields "required" and does not say whether an empty string satisfies it; EIP-712 does not exclude an
    empty `name` or `version`. The same signed payment is valid in one official SDK and refused in the other.
 3. **The Python facilitator reports a wrong-length signature from an address with no code as an undeployed smart

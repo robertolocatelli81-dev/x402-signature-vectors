@@ -7,7 +7,10 @@ La correttezza è verificata contro vettori pubblici noti in `self_test()`.
 """
 from __future__ import annotations
 
+import hashlib
+import os
 import re
+import struct
 
 _RC = [0x0000000000000001, 0x0000000000008082, 0x800000000000808A, 0x8000000080008000,
        0x000000000000808B, 0x0000000080000001, 0x8000000080008081, 0x8000000000008009,
@@ -15,58 +18,170 @@ _RC = [0x0000000000000001, 0x0000000000008082, 0x800000000000808A, 0x80000000800
        0x000000008000808B, 0x800000000000008B, 0x8000000000008089, 0x8000000000008003,
        0x8000000000008002, 0x8000000000000080, 0x000000000000800A, 0x800000008000000A,
        0x8000000080008081, 0x8000000000008080, 0x0000000080000001, 0x8000000080008008]
-_ROT = [[0, 36, 3, 41, 18], [1, 44, 10, 45, 2], [62, 6, 43, 15, 61],
-        [28, 55, 25, 21, 56], [27, 20, 39, 8, 14]]
 _MASK = (1 << 64) - 1
+_RATE = 136                                          # 1088 bit: Keccak-256
+_LANE_IN = struct.Struct("<17Q")
+_LANE_OUT = struct.Struct("<4Q")
 
 
-def _rotl(x, n):
-    return ((x << n) | (x >> (64 - n))) & _MASK
+# Keccak-f srotolato (1.7.0, 18/12/2026): i 25 lane in variabili locali, theta + rho/pi + chi + iota in righe
+# esplicite, generate da una tabella di rotazioni (FIPS 202 §3.2.2) e confrontate con la versione a cicli della
+# 1.6.2 su ogni lunghezza da 0 a 1100 byte e sui vettori pubblici di self_test(). Stessa funzione, circa 5 volte meno
+# tempo. Le rotazioni sono la tabella _ROT[x][y] della 1.6.2: il lane (x, y) va in (y, 2x + 3y mod 5).
+def _keccak_f(a):
+    """Keccak-f[1600] sui 25 lane a[x + 5y], srotolato (theta, rho+pi, chi, iota)."""
+    (a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12,
+     a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24) = a
+    for rc in _RC:
+        c0 = a0 ^ a5 ^ a10 ^ a15 ^ a20
+        c1 = a1 ^ a6 ^ a11 ^ a16 ^ a21
+        c2 = a2 ^ a7 ^ a12 ^ a17 ^ a22
+        c3 = a3 ^ a8 ^ a13 ^ a18 ^ a23
+        c4 = a4 ^ a9 ^ a14 ^ a19 ^ a24
+        d0 = c4 ^ (((c1 << 1) | (c1 >> 63)) & _MASK)
+        d1 = c0 ^ (((c2 << 1) | (c2 >> 63)) & _MASK)
+        d2 = c1 ^ (((c3 << 1) | (c3 >> 63)) & _MASK)
+        d3 = c2 ^ (((c4 << 1) | (c4 >> 63)) & _MASK)
+        d4 = c3 ^ (((c0 << 1) | (c0 >> 63)) & _MASK)
+        b0 = a0 ^ d0
+        t = a5 ^ d0
+        b16 = ((t << 36) | (t >> 28)) & _MASK
+        t = a10 ^ d0
+        b7 = ((t << 3) | (t >> 61)) & _MASK
+        t = a15 ^ d0
+        b23 = ((t << 41) | (t >> 23)) & _MASK
+        t = a20 ^ d0
+        b14 = ((t << 18) | (t >> 46)) & _MASK
+        t = a1 ^ d1
+        b10 = ((t << 1) | (t >> 63)) & _MASK
+        t = a6 ^ d1
+        b1 = ((t << 44) | (t >> 20)) & _MASK
+        t = a11 ^ d1
+        b17 = ((t << 10) | (t >> 54)) & _MASK
+        t = a16 ^ d1
+        b8 = ((t << 45) | (t >> 19)) & _MASK
+        t = a21 ^ d1
+        b24 = ((t << 2) | (t >> 62)) & _MASK
+        t = a2 ^ d2
+        b20 = ((t << 62) | (t >> 2)) & _MASK
+        t = a7 ^ d2
+        b11 = ((t << 6) | (t >> 58)) & _MASK
+        t = a12 ^ d2
+        b2 = ((t << 43) | (t >> 21)) & _MASK
+        t = a17 ^ d2
+        b18 = ((t << 15) | (t >> 49)) & _MASK
+        t = a22 ^ d2
+        b9 = ((t << 61) | (t >> 3)) & _MASK
+        t = a3 ^ d3
+        b5 = ((t << 28) | (t >> 36)) & _MASK
+        t = a8 ^ d3
+        b21 = ((t << 55) | (t >> 9)) & _MASK
+        t = a13 ^ d3
+        b12 = ((t << 25) | (t >> 39)) & _MASK
+        t = a18 ^ d3
+        b3 = ((t << 21) | (t >> 43)) & _MASK
+        t = a23 ^ d3
+        b19 = ((t << 56) | (t >> 8)) & _MASK
+        t = a4 ^ d4
+        b15 = ((t << 27) | (t >> 37)) & _MASK
+        t = a9 ^ d4
+        b6 = ((t << 20) | (t >> 44)) & _MASK
+        t = a14 ^ d4
+        b22 = ((t << 39) | (t >> 25)) & _MASK
+        t = a19 ^ d4
+        b13 = ((t << 8) | (t >> 56)) & _MASK
+        t = a24 ^ d4
+        b4 = ((t << 14) | (t >> 50)) & _MASK
+        a0 = b0 ^ (~b1 & b2)
+        a1 = b1 ^ (~b2 & b3)
+        a2 = b2 ^ (~b3 & b4)
+        a3 = b3 ^ (~b4 & b0)
+        a4 = b4 ^ (~b0 & b1)
+        a5 = b5 ^ (~b6 & b7)
+        a6 = b6 ^ (~b7 & b8)
+        a7 = b7 ^ (~b8 & b9)
+        a8 = b8 ^ (~b9 & b5)
+        a9 = b9 ^ (~b5 & b6)
+        a10 = b10 ^ (~b11 & b12)
+        a11 = b11 ^ (~b12 & b13)
+        a12 = b12 ^ (~b13 & b14)
+        a13 = b13 ^ (~b14 & b10)
+        a14 = b14 ^ (~b10 & b11)
+        a15 = b15 ^ (~b16 & b17)
+        a16 = b16 ^ (~b17 & b18)
+        a17 = b17 ^ (~b18 & b19)
+        a18 = b18 ^ (~b19 & b15)
+        a19 = b19 ^ (~b15 & b16)
+        a20 = b20 ^ (~b21 & b22)
+        a21 = b21 ^ (~b22 & b23)
+        a22 = b22 ^ (~b23 & b24)
+        a23 = b23 ^ (~b24 & b20)
+        a24 = b24 ^ (~b20 & b21)
+        a0 ^= rc
+    return [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12,
+            a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24]
 
 
-def _keccak_f(A):
-    for rnd in range(24):
-        C = [A[x][0] ^ A[x][1] ^ A[x][2] ^ A[x][3] ^ A[x][4] for x in range(5)]
-        D = [C[(x - 1) % 5] ^ _rotl(C[(x + 1) % 5], 1) for x in range(5)]
-        for x in range(5):
-            for y in range(5):
-                A[x][y] ^= D[x]
-        B = [[0] * 5 for _ in range(5)]
-        for x in range(5):
-            for y in range(5):
-                B[y][(2 * x + 3 * y) % 5] = _rotl(A[x][y], _ROT[x][y])
-        for x in range(5):
-            for y in range(5):
-                A[x][y] = B[x][y] ^ ((~B[(x + 1) % 5][y]) & _MASK & B[(x + 2) % 5][y])
-        A[0][0] ^= _RC[rnd]
-    return A
+
+def _keccak_nativo():
+    """Il primo Keccak-256 nativo disponibile che riproduce i vettori pubblici: KECCAK-256 di OpenSSL >= 3.2 via hashlib
+    (stdlib), poi pycryptodome (Crypto.Hash.keccak, se installato). (nome, funzione), oppure None: il Python sotto.
+    X402_KECCAK_BACKEND=python li esclude; =openssl o =pycryptodome prova solo quello."""
+    scelta = os.environ.get("X402_KECCAK_BACKEND", "")
+    if scelta == "python":
+        return None
+    candidati = []
+    if scelta in ("", "openssl"):
+        try:
+            hashlib.new("KECCAK-256", b"").digest()
+            candidati.append(("openssl", lambda data: hashlib.new("KECCAK-256", data).digest()))
+        except Exception:                            # noqa: BLE001 - OpenSSL senza KECCAK-256 (es. 3.0)
+            pass
+    if scelta in ("", "pycryptodome"):
+        try:
+            from Crypto.Hash import keccak as _pcd   # noqa: PLC0415 - facoltativo
+            candidati.append(("pycryptodome", lambda data: _pcd.new(digest_bits=256, data=data).digest()))
+        except Exception:                            # noqa: BLE001 - assente, o un Crypto senza keccak
+            pass
+    lungo = bytes(range(256)) * 2                   # 512 byte: quattro blocchi, l'ultimo parziale
+    noti = {b"": "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470",
+            b"abc": "4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45",
+            bytes(135): _keccak256_python(bytes(135)).hex(), bytes(136): _keccak256_python(bytes(136)).hex(),
+            lungo: _keccak256_python(lungo).hex()}
+    for nome, f in candidati:
+        try:
+            if all(f(k).hex() == v for k, v in noti.items()):
+                return nome, f
+        except Exception:                            # noqa: BLE001 - un backend che fallisce non si usa
+            pass
+    return None
+
+
+def _keccak256_python(data) -> bytes:
+    m = bytearray(data)
+    m.append(0x01)                                   # padding Keccak, NON 0x06
+    m.extend(bytes(-len(m) % _RATE))
+    m[-1] |= 0x80
+    a = [0] * 25
+    for off in range(0, len(m), _RATE):
+        lane = _LANE_IN.unpack_from(m, off)
+        for i in range(17):
+            a[i] ^= lane[i]
+        a = _keccak_f(a)
+    return _LANE_OUT.pack(a[0], a[1], a[2], a[3])
+
+
+_SCELTO = _keccak_nativo()
+KECCAK_BACKEND, _KECCAK_NATIVO = _SCELTO if _SCELTO is not None else ("python", None)
 
 
 def keccak256(data: bytes) -> bytes:
-    """Keccak-256 originale (padding 0x01), quello usato da Ethereum — non SHA3-256 (0x06)."""
-    rate = 136
-    A = [[0] * 5 for _ in range(5)]
-    m = bytearray(data)
-    m.append(0x01)                                   # padding Keccak, NON 0x06
-    while len(m) % rate != 0:
-        m.append(0x00)
-    m[-1] |= 0x80
-    for off in range(0, len(m), rate):
-        blocco = m[off:off + rate]
-        for i in range(rate // 8):
-            x, y = i % 5, i // 5
-            A[x][y] ^= int.from_bytes(blocco[i * 8:(i + 1) * 8], "little")
-        A = _keccak_f(A)
-    out = b""
-    while len(out) < 32:
-        for i in range(rate // 8):
-            x, y = i % 5, i // 5
-            out += A[x][y].to_bytes(8, "little")
-            if len(out) >= 32:
-                break
-        if len(out) < 32:
-            A = _keccak_f(A)
-    return bytes(out[:32])
+    """Keccak-256 originale (padding 0x01), quello usato da Ethereum — non SHA3-256 (0x06). I byte (bytes, bytearray)
+    passano dal backend nativo se c'e' (KECCAK_BACKEND); ogni altro tipo, e ogni ambiente senza backend nativo, dal
+    Python sopra, che accetta gli stessi input della 1.6.2."""
+    if _KECCAK_NATIVO is not None and type(data) in (bytes, bytearray):
+        return _KECCAK_NATIVO(data)
+    return _keccak256_python(data)
 
 
 # ----------------------------------------------------------------------------- EIP-712

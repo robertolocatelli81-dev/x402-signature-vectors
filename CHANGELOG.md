@@ -4,15 +4,43 @@ Vectors are versioned so that an implementation can state *which* set it passes.
 stable and never reused: a vector that turns out to be wrong is corrected in place and the change is
 recorded here, so a verdict recorded against v0.2.0 stays meaningful.
 
-## Unreleased
+## 1.7.0 — 2026-12-20
 
 - The TypeScript SDK adapter runs `@x402/evm` and `@x402/core` 2.34.0 (tags on `6db240a`, 10 December 2026) in place
   of 2.31.0 (Dependabot pull requests #2 and #3, applied together: `@x402/evm` 2.34.0 requires `@x402/core` ~2.34.0);
   `viem` stays 2.57.19 and `ws` 8.23.1. Measured locally on 19 December 2026 (Node 22.23.2, Python 3.11.2): the 340
   result lines of the four entries are the same as with 2.31.0, so the summary, the divergences and their classes do
   not change; `audit/sdk_results.json` changes only in `sdk_versions`. The TypeScript sources cited by line in
-  `audit/SDK_RESULTS.md` were compared between `07c4caf` and `6db240a`: every cited line is unchanged. The Python SDK
-  stays `x402` 2.28.0. No vector and no verdict changes.
+  `audit/SDK_RESULTS.md` were compared between `07c4caf` and `6db240a`: every cited line is unchanged. No vector and no
+  verdict changes.
+- The Python SDK adapter runs `x402` 2.31.0 (tag `pypi-x402@v2.31.0` on `6db240a`) in place of 2.28.0 (Dependabot pull
+  request #6; #5, #7 and #8 are in the same file): `tools/adapters/python/requirements.txt` is the `pip freeze` of a venv
+  with `x402[evm]==2.31.0` made on 20 December 2026 (`pip check`: no broken requirement), which also moves `bitarray`
+  to 3.13.0, `certifi` 2026.11.20, `charset-normalizer` 3.5.3, `idna` 3.22, `multidict` 7.3.0, `pydantic` 2.14.4,
+  `pydantic_core` 2.50.5, `regex` 2026.12.19 and `urllib3` 2.8.1; `eth-account` 0.14.0 and `eth-keys` 0.8.0 stay.
+  Measured on 20 December 2026 (Python 3.11.2): the runner with the old result file stops (exit 1); rewritten, the
+  340 result lines have the verdicts, classes and reasons of 2.28.0, and the file differs only in `sdk_versions` and
+  in the rule text of the five lines that cite a moved Python line. The 269 `.py` files of the
+  installed wheel are byte-identical to `python/x402` at `6db240a`; the Python lines cited in `audit/SDK_RESULTS.md`
+  and `tools/sdk_divergences.py` are unchanged, three of them one or two lines lower (references updated, also in
+  the divergence texts of `audit/sdk_results.json`).
+- `.github/lint-requirements.txt`: ruff 0.17.8 in place of 0.15.12 (Dependabot proposed 0.17.7 in #4; 0.17.8 is the
+  current release, its ubuntu x86_64 wheel checked against the sha256 of pypi.org on 20 December 2026); `ruff check
+  --select F,E9` finds nothing. `actions/setup-node` v7.2.0 (`8fccf15`, the commit of the tag, read through the
+  GitHub API) in place of v7.1.0 (#1).
+- `tools/check_spec_vectors.py` (new): the three signature test vectors the specifications at `26119fd` publish outside
+  EIP-712 over an EVM domain, recomputed with `lib/` at every run (25 checks: the `transaction-proof` request hashes,
+  EIP-191 hash, low s and recovered payer, and another address with the other URL's hash; the Casper `upto` type
+  hashes, witness hash, struct hash and digest, another digest with another nonce, and the secp256k1 signature that
+  recovers the published key over SHA-256 of the digest and not over the digest; the `lnbtc` request hashes of
+  article A and B and the example BOLT11 invoice, whose bech32 checksum, creation time, expiry and description hash
+  match and whose signature is low-s and recovers `payTo`, and with article B's hash another key). The `lnbtc` vector
+  is in `scheme_exact_lnbtc.md` since `6fe0d4b` (23 September 2026) and was not read before. They are checks of the
+  specifications' examples, not vectors of this suite: an implementation is not asked to pass them. Their values are
+  copied from the documents (Apache-2.0, NOTICE). `tools/test_check_spec_vectors.py` requires the 25 checks as a
+  closed list and makes each fail with a plant of its own (a published value changed, the same signature with a
+  high s, a recovery that always gives the payer, among others); 52 mutants of the tool are all caught. Both run in
+  `verify` and `verify-systems`.
 - `tools/run_sdk_adapters.py` wrote the SDK versions into `audit/sdk_results.json` from a constant and never read
   what was installed: with 2.34.0 installed, the unchanged runner confirmed the result file that says 2.31.0
   (measured, exit 0). The rule is now in SPEC.md §5.4: the runner reads the installed version of the six packages
@@ -24,7 +52,8 @@ recorded here, so a verdict recorded against v0.2.0 stays meaningful.
 - `SOURCES.json` pins `specs/` of x402-foundation/x402 at `26119fd` in place of `737fae0`. The scheduled
   `sources-drift` run 50067337659 (17 December 2026) reported it moved. Read locally on 19 December 2026: `main` at
   `6025422`, 61 commits after `737fae0`, of which the last to touch `specs/` is `26119fd`; 12 files under `specs/`
-  changed; its `LICENSE` there is Apache-2.0, and nothing of these documents is copied into this repository. What
+  changed; its `LICENSE` there is Apache-2.0; of these documents only the values of three test vectors are copied, into
+  `tools/check_spec_vectors.py` (above; NOTICE). What
   changes for this suite:
   - `schemes/exact/scheme_exact_evm.md`: a fourth asset transfer method, `transaction-proof` (the client broadcasts
     the transfer and signs a binding object with EIP-191 `personal_sign`, or ERC-1271). In the `eip3009`, `permit2`
@@ -35,13 +64,15 @@ recorded here, so a verdict recorded against v0.2.0 stays meaningful.
   - The `transaction-proof` test vector of that document, recomputed with `lib/`: the `requestHash` of the example
     request and of the other URL, the EIP-191 message hash, and `ecrecover` giving the declared `payer` all match;
     with the other URL's `requestHash` the signature recovers a different address. It is not added as a vector:
-    `personal_sign` is outside the EIP-712 scope of this suite.
+    `personal_sign` is outside the EIP-712 scope of this suite; `tools/check_spec_vectors.py` (above) recomputes it at
+    every run.
   - `schemes/upto/scheme_upto_casper.md` (new) publishes an EIP-712 golden vector with a Casper domain
     (`chain_name`, `contract_package_hash`) and 33-byte addresses hashed as `keccak256(tag ‖ hash)`. Recomputed with
     `lib/`, with tag 0x00 for an account and 0x01 for a contract: the four type hashes, the witness hash, the struct
     hash and the digest match; changing the nonce changes the digest. The secp256k1 signature recovers the published
     public key over SHA-256 of the digest, as the document states, and not over the digest itself. Not added as a
-    vector: its domain and address encoding are not those of an EVM chain.
+    vector: its domain and address encoding are not those of an EVM chain; `tools/check_spec_vectors.py` (above)
+    recomputes it at every run.
   - `extensions/extension-offer-and-receipt.md`: the JWS header MUST carry `alg` and `kid` and MAY carry `jwk`; a
     verifier MAY use it instead of resolving `kid`, and when it also resolves `kid` the two keys MUST have the same
     RFC 7638 thumbprint. This suite has no JWS vector and none of its
@@ -56,6 +87,35 @@ recorded here, so a verdict recorded against v0.2.0 stays meaningful.
     times in 13 documents; besides the `scheme_upto_evm.md` case already moved (line 120 to 387), the two cases of
     `scheme_exact_evm.md` are one line lower (56 to 57, 149 to 150), so `tools/audit_spec_examples.py --specs`
     confirms the provenance on a checkout of `2178d4b`, not of `26119fd`.
+- lib/secp256k1.py, speed: the modular inverse is `pow(a, -1, m)` (it was Fermat, `pow(a, m - 2, m)`, about 83 % of
+  the time of `verify.py`); points are added in Jacobian coordinates with one inverse at the end; a recovery computes
+  u1·G + u2·R (u1 = −e/r, u2 = s/r) in one loop of doublings with wNAF digits (window 8 for G, 5 for R) and the GLV
+  endomorphism (each scalar split in two of about 128 bits); the odd multiples of G and λG are computed at the first
+  call. `_mul`, `_add`, `_inv`, `sign`, `recover_public_key`, `public_key_to_address` and `self_test` keep their
+  names, arguments and results: `_mul` and `_add` give the v1.6.2 result also on points that are not on the curve
+  (the formulas do not use b; a point of small order goes back to the affine method), `_inv(0, m)` is still 0. `_mul`
+  with a negative scalar now raises ValueError (v1.6.2 never returned). `self_test` builds its expected key with the
+  affine method, not with the code it checks.
+- lib/eip712.py, speed: Keccak-f unrolled (the 25 lanes in local variables, rotations from the v1.6.2 table);
+  absorption with `struct`. Same function on every input type v1.6.2 accepted.
+- Optional native backends, never required: `coincurve` (libsecp256k1) for the point arithmetic of a recovery that has
+  already passed the range, recovery-id and x < p checks here (its failures are decided again by the pure Python, so
+  every refusal keeps its message); Keccak-256 from OpenSSL ≥ 3.2 through `hashlib` or from pycryptodome, used only
+  if it reproduces the published digests at import, and only for `bytes`/`bytearray`. `X402_SECP256K1_BACKEND=python`
+  and `X402_KECCAK_BACKEND=python` turn them off; `BACKEND` and `KECCAK_BACKEND` name the one in use. NOTICE lists them.
+- tools/test_fast_paths.py (new) with tools/oracle_v162/ (lib/ of v1.6.2, byte for byte, sha256 checked): the new
+  code against the old, outcome by outcome, and the native paths against the pure Python. Run in CI by `verify`,
+  `verify-systems` and, with `--nativi 20000`, by `crossvalidate`. Measured on 18/12/2026: 20,000 recoveries against
+  v1.6.2 (seeds 1218 and 1219, 10,000 each) and 20,000 native against pure (seed 2027), 0 differences, on CPython
+  3.11.2; the default run (210 recoveries) also on 3.9.25 and 3.14.8. 24 mutants of the new lines: 21 caught, 3
+  equivalent (a wNAF digit is odd, so `d >= 2^(w-1)` and `d > 2^(w-1)` agree; a doubling at Z = 0 already gives
+  Z = 0; the GLV rounding changes k1, k2 but not k1 + k2·λ).
+- `tools/test_fast_paths.py` sets the backend variables for an import with `mock.patch.dict` (the prototype read them
+  back by a variable name, which the census of `tools/test_secrets.py` refuses), and the census names it among the
+  tools that pass the environment on, to `verify.py` of a copy of this repository.
+- tools/crossvalidate.py and crossvalidate_eip712.py force the pure Python (they compare it with coincurve and
+  eth-hash, which would otherwise compare themselves); tools/positive_control.py does the same for its sabotages.
+- No vector and no verdict changes: `verify.py` prints the same bytes with the v1.6.2 library and with this one.
 
 ## 1.6.2 — 2026-12-15
 

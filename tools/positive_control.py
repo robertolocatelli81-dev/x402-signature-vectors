@@ -92,6 +92,8 @@ def copy_suite(dst):
 
 def run(root, args, timeout=900):
     env = {**{k: v for k, v in os.environ.items() if k != "PYTHONPATH"}, "PYTHONIOENCODING": "utf-8"}   # the parent reads UTF-8
+    # 1.7.0: the sabotages hit the pure Python of lib/; a native Keccak or coincurve would route bytes around it.
+    env.update({"X402_KECCAK_BACKEND": "python", "X402_SECP256K1_BACKEND": "python"})
     p = subprocess.run([sys.executable, *args], cwd=root, capture_output=True, text=True, timeout=timeout, env=env, encoding="utf-8")
     return p.returncode, p.stdout + p.stderr
 
@@ -222,6 +224,8 @@ def probe(root, b1_path, tmp):
             "    except Exception as e: out.append(['raised', type(e).__name__])\n"
             "print(json.dumps(out))")
     env = {**{k: v for k, v in os.environ.items() if k != "PYTHONPATH"}, "PYTHONIOENCODING": "utf-8"}   # the parent reads UTF-8
+    # 1.7.0: the sabotages hit the pure Python of lib/; a native Keccak or coincurve would route bytes around it.
+    env.update({"X402_KECCAK_BACKEND": "python", "X402_SECP256K1_BACKEND": "python"})
     p = subprocess.run([sys.executable, "-c", code, root, b1_path], capture_output=True, text=True, env=env,
                        timeout=900, encoding="utf-8")
     b1 = json.loads(p.stdout) if p.returncode == 0 else ["probe failed", p.stderr[-300:]]

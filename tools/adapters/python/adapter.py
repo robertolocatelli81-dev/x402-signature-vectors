@@ -26,7 +26,7 @@ from x402.mechanisms.evm.utils import hex_to_bytes
 from x402.mechanisms.evm.verify import verify_typed_data_strict
 from x402.schemas import PaymentPayload, PaymentRequirements
 
-# Signature-layer reason codes of x402 2.28.0 (mechanisms/evm/constants.py). Only one maps one-to-one to a suite class.
+# Signature-layer reason codes of x402 2.31.0 (mechanisms/evm/constants.py). Only one maps one-to-one to a suite class.
 SIG_REASON_TO_CLASS = {
     C.ERR_INVALID_SIGNATURE_S: "signature_high_s",
     C.ERR_INVALID_SIGNATURE: None,

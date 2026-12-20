@@ -4,12 +4,12 @@
 (sdk, entry, vector id) -> (class, rule). Classes: "a" finding about the SDK (a rule of a standard or of the x402
 specification, on an input that reaches it through x402); "b" defect of this suite (corrected, with a test);
 "c" rule of this suite only, or an input that cannot reach the entry point through x402. The runner fails if a
-divergence has no entry here or an entry has no divergence. Files and lines: x402-foundation/x402 at 07c4caf
-(= 2178d4b outside go/).
+divergence has no entry here or an entry has no divergence. Files and lines: x402-foundation/x402 at 6db240a
+(the commit of the pinned TypeScript 2.34.0 and Python 2.31.0 releases).
 """
 _V01 = ("c", "suite rule: v transmitted as 27/28 (SPEC §3.2). Both SDKs accept the raw recovery id 0/1 on purpose "
              "and normalise it before the chain: python mechanisms/evm/exact/eip3009_utils.py:463-464 and "
-             "verify.py:49-50; typescript exact/facilitator/eip3009-utils.ts:130,333 (yParity + 27). The x402 "
+             "verify.py:50-51; typescript exact/facilitator/eip3009-utils.ts:130,333 (yParity + 27). The x402 "
              "spec says only 'the 65-byte signature' (scheme_exact_evm.md:29).")
 _LEAD0 = ("c", "suite rule: one decimal spelling per integer (SPEC §2). Reachable through x402: the payload checks "
                "admit leading zeros (typescript types.ts:87 /^[0-9]{1,78}$/, python types.py:9 [0-9]{1,78}) and "
@@ -43,7 +43,7 @@ CLASSIFICATION = {
              "from PaymentRequirements."),
     ("python", "typed-data", "080-domain-chainid-declared-string"): (
         "c", "EIP-712 defines `uint256 chainId`; verify_typed_data_strict lets a caller's types.EIP712Domain replace "
-             "the derived one (mechanisms/evm/verify.py:221-224), so chainId is hashed as a string. Not reachable "
+             "the derived one (mechanisms/evm/verify.py:222-225), so chainId is hashed as a string. Not reachable "
              "through x402: every caller in the SDK passes SDK constants as types."),
     ("typescript", "typed-data", "085-types-unreachable-struct"): (
         "c", "suite rule: every struct of types other than EIP712Domain is reachable from primaryType (SPEC §1, 1.3); "

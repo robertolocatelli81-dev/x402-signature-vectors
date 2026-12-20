@@ -354,7 +354,9 @@ class Census(unittest.TestCase):
             names |= set(re.findall(r"getenv\(\s*[\"']([^\"']+)", t))
             names |= set(re.findall(r"process\.env\.([A-Za-z_0-9]+)", t))
             self.assertNotRegex(t, r"getenv\(\s*[^\"'\s]|os\.environ\.get\(\s*[^\"'\s]|process\.env\[", n)
-        self.assertEqual(names, {"X402_TS_ENV", "X402_PY"})
+        # 1.7.0: X402_KECCAK_BACKEND and X402_SECP256K1_BACKEND choose the Keccak and secp256k1 code of lib/ (python,
+        # openssl, pycryptodome, coincurve): compared with fixed names, never printed, never a secret.
+        self.assertEqual(names, {"X402_TS_ENV", "X402_PY", "X402_KECCAK_BACKEND", "X402_SECP256K1_BACKEND"})
 
     def test_who_passes_the_environment_on(self):
         """fails on 1.6.0: tools/run_sdk_adapters.py passed it on to the SDK adapters."""
@@ -364,7 +366,8 @@ class Census(unittest.TestCase):
         # or are a planted venv's interpreter running the standard library
         self.assertEqual(who, {"tools/fuzz_runner.py", "tools/positive_control.py", "tools/test_runner_compares.py",
                                "tools/test_check_manifest.py", "tools/test_runner_schema.py",   # + PYTHONIOENCODING
-                               "tools/test_sdk_versions.py"})
+                               "tools/test_sdk_versions.py",
+                               "tools/test_fast_paths.py"})   # + PYTHONIOENCODING: verify.py of a copy of this repository
         self.assertNotRegex(self.code["tools/run_sdk_adapters.py"].split("def run_adapter")[1].split("\ndef ")[0],
                             r"os\.environ")
 

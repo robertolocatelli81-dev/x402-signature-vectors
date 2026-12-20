@@ -21,6 +21,11 @@ import sys
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(BASE, "lib"))
+# 1.7.0: le vie native facoltative (coincurve per secp256k1, KECCAK-256 di OpenSSL) restano fuori: qui si confronta
+# il Python puro di lib/ con le librerie di riferimento, che altrimenti confronterebbero se stesse.
+# tools/test_fast_paths.py confronta le vie native con il Python puro.
+os.environ["X402_SECP256K1_BACKEND"] = "python"
+os.environ["X402_KECCAK_BACKEND"] = "python"
 
 from eip712 import keccak256 as keccak_nostro, hash_struct, valida_struttura   # noqa: E402
 sys.path.insert(0, BASE)

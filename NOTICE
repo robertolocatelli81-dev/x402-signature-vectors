@@ -9,4 +9,23 @@ the published specifications (FIPS 202 / Keccak submission, EIP-712, SEC 2) for 
 purpose of making these vectors checkable without external dependencies. They are not
 audited cryptographic libraries and must not be used in production.
 
+Optional backends, not included here and never required: when installed, lib/ uses
+coincurve (https://github.com/ofek/coincurve, MIT OR Apache-2.0), the Python binding of
+libsecp256k1 (https://github.com/bitcoin-core/secp256k1, MIT), for the point arithmetic of a
+signature recovery, and the Keccak-256 of pycryptodome (https://www.pycryptodome.org,
+BSD-2-Clause and public domain) or of OpenSSL >= 3.2 through Python's hashlib (Apache-2.0).
+No code of these projects is copied into this repository; licences read on 2026-12-18
+(PyPI metadata and the licence files of coincurve 21.0.0 and pycryptodome 3.24.1).
+The GLV constants in lib/secp256k1.py (lambda, beta and the reduced lattice basis) are numbers
+of the secp256k1 curve, not code; tools/test_fast_paths.py checks the properties they must have
+(lambda^3 = 1 mod N, beta^3 = 1 mod P, lambda*G = (beta*GX, GY), a + b*lambda = 0 mod N for
+both basis vectors, and the split of 5,004 scalars).
+
+tools/check_spec_vectors.py copies the values of three test vectors of the x402 specifications
+(specs/schemes/exact/scheme_exact_evm.md, "Test Vector" of transaction-proof;
+specs/schemes/upto/scheme_upto_casper.md, "Golden vector"; specs/schemes/exact/scheme_exact_lnbtc.md,
+the example challenge and "Request Binding Test Vectors"), x402-foundation/x402 at commit
+26119fd, licensed under the Apache License 2.0
+(https://github.com/x402-foundation/x402/blob/26119fd/LICENSE, read on 2026-12-20).
+
 This is not an official Coinbase or x402 Foundation artifact.

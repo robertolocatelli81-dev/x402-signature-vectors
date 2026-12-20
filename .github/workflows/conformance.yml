@@ -44,6 +44,10 @@ jobs:
         run: python3 tools/discriminate_infinity.py
       - name: SDK runner stops on an SDK version other than the pinned one (planted environments)
         run: python3 tools/test_sdk_versions.py
+      - name: Fast paths of lib/ against the v1.6.2 code, outcome by outcome (tools/oracle_v162 is that code)
+        run: python3 tools/test_fast_paths.py
+      - name: The three signature test vectors of the x402 specifications outside EIP-712 over EVM (transaction-proof, Casper upto, lnbtc BOLT11), recomputed, and their planted defects
+        run: python3 tools/check_spec_vectors.py && python3 tools/test_check_spec_vectors.py
 
   verify-systems:
     # The stdlib suite of "verify" on the other systems and processors, Python 3.9 and 3.15 (Windows ARM64 has no
@@ -76,7 +80,8 @@ jobs:
           for t in tools/check_manifest.py tools/test_check_manifest.py tools/check_schema.py tools/check_spec.py \
                    tools/check_docs.py verify.py "tools/genera_vettori_onchain.py --confronta" \
                    tools/test_runner_compares.py tools/test_runner_schema.py tools/audit_spec_examples.py \
-                   tools/fuzz_runner.py tools/discriminate_infinity.py tools/test_sdk_versions.py; do
+                   tools/fuzz_runner.py tools/discriminate_infinity.py tools/test_sdk_versions.py tools/test_fast_paths.py \
+                   tools/check_spec_vectors.py tools/test_check_spec_vectors.py; do
             echo "::group::$t"; python $t; echo "::endgroup::"
           done
 
@@ -113,6 +118,8 @@ jobs:
         run: python3 tools/crossvalidate.py
       - name: Cross-validate EIP-712 encoding against eth-account
         run: python3 tools/crossvalidate_eip712.py
+      - name: Native paths (coincurve, pycryptodome Keccak) against the pure Python, 20000 recoveries
+        run: python3 tools/test_fast_paths.py --nativi 20000
 
   secrets:
     # tools/test_secrets.py: a secret given to the suite (an RPC URL with a key or a password, the environment) does
@@ -138,7 +145,7 @@ jobs:
 
   sdk:
     # The vectors through two official x402 SDKs, pinned: npm @x402/evm 2.34.0 (package-lock.json, integrity hashes)
-    # and PyPI x402 2.28.0 (requirements.txt). Off-chain only; see audit/SDK_RESULTS.md and SPEC.md §5.
+    # and PyPI x402 2.31.0 (requirements.txt). Off-chain only; see audit/SDK_RESULTS.md and SPEC.md §5.
     runs-on: ubuntu-latest
     env:
       X402_TS_ENV: tools/adapters/typescript
@@ -146,7 +153,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.11" }
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: "24" }
       - run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/adapters/typescript
       - run: python3 -m venv "$RUNNER_TEMP/x402py" && "$RUNNER_TEMP/x402py/bin/pip" install -r tools/adapters/python/requirements.txt

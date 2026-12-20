@@ -7,7 +7,7 @@
         python3 tools/run_sdk_adapters.py --scrivi   # rewrite audit/sdk_results.json
 
 Pinned SDKs: npm @x402/evm and @x402/core 2.34.0 (tags npm-@x402/evm@v2.34.0 and npm-@x402/core@v2.34.0, commit
-6db240a of x402-foundation/x402) and PyPI x402 2.28.0 (tag pypi-x402@v2.28.0, commit 07c4caf). The exact
+6db240a of x402-foundation/x402) and PyPI x402 2.31.0 (tag pypi-x402@v2.31.0, commit 6db240a). The exact
 environments: tools/adapters/typescript/package-lock.json and tools/adapters/python/requirements.txt. The runner
 reads the versions installed in both and stops if one differs from PINNED (SPEC.md §5.4).
 
@@ -31,10 +31,10 @@ OUT = os.path.join(BASE, "audit", "sdk_results.json")
 SCHEMA = json.load(open(os.path.join(BASE, "schema", "adapter-result.schema.json"), encoding="utf-8"))
 VERSIONS = {"typescript": "@x402/evm 2.34.0 (npm, tag npm-@x402/evm@v2.34.0 = 6db240a), @x402/core 2.34.0, "
                           "viem 2.57.19",
-            "python": "x402 2.28.0 (PyPI, tag pypi-x402@v2.28.0 = 07c4caf), eth-account 0.14.0, eth-keys 0.8.0"}
+            "python": "x402 2.31.0 (PyPI, tag pypi-x402@v2.31.0 = 6db240a), eth-account 0.14.0, eth-keys 0.8.0"}
 # What VERSIONS states, as the runner checks it in the installed environments (SPEC.md §5.4).
 PINNED = {"typescript": {"@x402/evm": "2.34.0", "@x402/core": "2.34.0", "viem": "2.57.19"},
-          "python": {"x402": "2.28.0", "eth-account": "0.14.0", "eth-keys": "0.8.0"}}
+          "python": {"x402": "2.31.0", "eth-account": "0.14.0", "eth-keys": "0.8.0"}}
 _PY_PROBE = ("import importlib.metadata as m, json, sys\n"
              "def v(n):\n"
              "    try:\n"
