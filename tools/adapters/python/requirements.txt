@@ -22,7 +22,7 @@ hexbytes==2.0.0
 idna==3.22
 multidict==7.3.0
 nest-asyncio==1.6.0
-parsimonious==0.10.0
+parsimonious==0.11.0
 propcache==0.5.4
 py-ecc==8.0.0
 pycryptodome==3.24.1
