@@ -25,7 +25,7 @@ nest-asyncio==1.6.0
 parsimonious==0.10.0
 propcache==0.5.4
 py-ecc==8.0.0
-pycryptodome==3.24.1
+pycryptodome==4.8.0
 pydantic==2.14.4
 pydantic_core==2.50.5
 pyunormalize==18.0.0
