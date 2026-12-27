@@ -4,7 +4,7 @@
   "description": "Environment of the TypeScript SDK adapter: @x402/evm and @x402/core pinned to the releases tagged on x402-foundation/x402@6db240a.",
   "license": "Apache-2.0",
   "dependencies": {
-    "@x402/core": "2.34.0",
+    "@x402/core": "2.35.0",
     "@x402/evm": "2.34.0"
   },
   "overrides": {
