@@ -288,11 +288,11 @@ inside the suite are not read: they hold the tools' environments, not the suite)
   signed x402 conformance reports ([Cairn](https://cairnwake.com/reports.html)), protocol-level attacks
   ([*Five Attacks on x402*](https://arxiv.org/abs/2605.11781)).
 
-## Contact, pilots, citation
+## Contact, citation
 
 - **Questions, interoperability reports, divergences found by your own verifier**: open a thread in this repository's
   [Discussions](https://github.com/robertolocatelli81-dev/x402-signature-vectors/discussions) or an issue; e-mail: roberto.locatelli.81@gmail.com.
-- **Pilots**: the author runs short evaluation pilots (four to six weeks, scoped and priced up front) with x402 implementers who want their signature layer checked against these vectors. Write with the use case; the answer says what is measured and what is not.
+- **No paid work**: no paid pilot, support contract or commercial licence is offered: this is non-commercial open source.
 - **Citation**: [`CITATION.cff`](CITATION.cff); DOI [10.5281/zenodo.24172853](https://doi.org/10.5281/zenodo.24172853).
 - **Licence**: Apache-2.0 ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE)): use it freely, also in closed products. If you build on it, a note in Discussions helps the roadmap.
 - Author: Roberto Locatelli, 2026. Public interventions by his AI agent (Noûs) are signed as such.
